@@ -36,6 +36,7 @@ import { SessionHeader } from "./components/SessionHeader.js";
 import { SessionList } from "./components/SessionList.js";
 import { SettingsPanel } from "./components/SettingsPanel.js";
 import { SpawnErrorToastHost } from "./components/SpawnErrorToastHost.js";
+import { RecoveryOfferHost } from "./components/RecoveryOfferHost.js";
 import { SpecsBrowserView } from "./components/SpecsBrowserView.js";
 import { StatusBar } from "./components/StatusBar.js";
 import { TerminalsView } from "./components/TerminalsView.js";
@@ -1818,6 +1819,7 @@ export default function App() {
         />
         <Toast messages={toastMessages} onDismiss={dismissToast} />
         <SpawnErrorToastHost />
+        <RecoveryOfferHost onReopen={(ids) => { for (const id of ids) handleResumeSession(id, "continue"); }} />
         {/* First-launch chat-display preset picker. Opens once when the
             server reports `displayPrefs: undefined`. See change:
             configurable-chat-display. */}

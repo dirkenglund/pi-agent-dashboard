@@ -14,6 +14,7 @@ import { dispatchInitEvent } from "../lib/worktree-init-bus.js";
 import { isVisibleCwd } from "../lib/cwd-visibility.js";
 import { pathKey, inferPlatform } from "../lib/session-grouping.js";
 import { pushSpawnErrorToast } from "../lib/spawn-error-toast-bus.js";
+import { setRecoveryOffer, clearRecoveryOffer } from "../lib/recovery-offer-bus.js";
 import { clearLoadingHistory } from "../lib/loading-history.js";
 import type { ReplayPersister } from "../lib/replay-persist.js";
 import type {
@@ -537,7 +538,15 @@ export function useMessageHandler(
         break;
       }
 
+      case "recovery_offer":
+        // Cold-start interrupted-session offer. Sticky top-right notification
+        // (no auto-timeout). See change: reopen-sessions-after-shutdown.
+        setRecoveryOffer(msg.candidates);
+        break;
+
       case "resume_result":
+        // Resuming any session retires the recovery offer (no nag).
+        if (msg.success) clearRecoveryOffer();
         if (!msg.success) {
           console.warn("[dashboard] Resume/fork failed:", msg.message);
           setSessions((prev) => {
