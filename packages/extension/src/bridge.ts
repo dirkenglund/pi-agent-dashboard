@@ -848,6 +848,18 @@ function initBridge(pi: ExtensionAPI) {
       // Now handled by PromptBus: dashboard sends prompt_response,
       // bus calls respond(), adapters get onResponse() for cross-cancellation.
       // Route flow control messages to pi-flows via pi.events
+      // Generic plugin-registered event emission. A dashboard plugin action
+      // (e.g. automation) emits a configured event INTO this session; the
+      // bridge relays it onto pi.events. Decoupled: the bridge does not know
+      // which events exist. See change: automation-emit-configured-event.
+      if (msg.type === "plugin_emit_event" && pi.events) {
+        const eventType = (msg as { eventType?: unknown }).eventType;
+        if (typeof eventType === "string" && eventType.length > 0) {
+          const data = (msg as { data?: unknown }).data;
+          pi.events.emit(eventType, data && typeof data === "object" ? (data as Record<string, unknown>) : {});
+        }
+        return;
+      }
       if (msg.type === "flow_control" && pi.events) {
         if (msg.action === "abort") {
           pi.events.emit("flow:abort", {});
@@ -1646,6 +1658,26 @@ function initBridge(pi: ExtensionAPI) {
         } catch (err) {
           console.error("[dashboard] tool-result image inline failed:", err);
         }
+        // Forward the tool result's structured `details` to the client. pi's
+        // live tool_execution_end extension event exposes the full ToolResult
+        // ({ content, details }) on `event.result`, but only `result` is
+        // otherwise surfaced — the reducer reads a top-level `data.details`
+        // (the same field the replay path synthesizes from the persisted
+        // entry). Lift `result.details` to the event so renderers (e.g. the
+        // flow_agents list card) get a non-truncated structured payload LIVE,
+        // not only after a replay/refresh. No-op when result carries no
+        // details or already has a top-level details.
+        // See change: flow-agents-readable-list.
+        try {
+          const r = (event as any).result;
+          if (
+            !(event as any).details &&
+            r && typeof r === "object" && !Array.isArray(r) &&
+            (r as any).details && typeof (r as any).details === "object"
+          ) {
+            (event as any).details = (r as any).details;
+          }
+        } catch { /* non-fatal */ }
       }
 
       const msg = mapEventToProtocol(sessionId, event);
