@@ -55,3 +55,10 @@
 - [x] 9.5 `types.ts` comment accuracy: liveness fields ARE broadcast via `session_added`/`session_updated` (session broadcast as-is); comment corrected + classifier formula updated to include `status`.
 - [x] 9.6 Resolved merge conflict with `develop` in the three `docs/file-index-*.md` splits (prefix/suffix union merge — both develop's and this change's annotations retained).
 - [ ] 9.7 DEFERRED — 2 new CodeRabbit minors on the bundled `register-plugin-automation-events` mocks (`flows.list`); belongs with the recommended PR split.
+
+## 10. CodeRabbit round-3 (validated before fixing)
+
+- [x] 10.1 a11y (VALID, in-scope): `RecoveryOfferHost` had no live region — added `role="status"` / `aria-live="polite"` / `aria-atomic="true"` so screen readers announce the async offer. Test asserts the live region.
+- [ ] 10.2 SKIP (pre-existing on develop): duplicated block in the `App.tsx` file-index row — `render-file-previews` appears 2× on develop's row too, NOT introduced by this PR. De-duping here would diverge from develop; fix separately on develop.
+- [ ] 10.3 SKIP (pre-existing on develop): `SettingsPanel.tsx` row keyed `src/client/…` — same on develop; the file already mixes `packages/` and `src/` prefixes. Not introduced here.
+- [ ] 10.4 SKIP (false positive): recovery-e2e writing `~/.pi/dashboard/config.json` cannot hit real home — global `setup-home.ts` overrides HOME to a tmp dir and hard-throws if HOME==real home; `os.homedir()` follows `$HOME` on POSIX. Identical pattern already used by recovery-offer.test.ts.
