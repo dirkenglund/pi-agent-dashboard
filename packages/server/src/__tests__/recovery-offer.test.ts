@@ -89,6 +89,22 @@ describe("cold-start recovery offer", () => {
     expect(msgs.filter((m) => m.type === "recovery_offer")).toHaveLength(0);
   });
 
+  it("ask mode: a resumed candidate is dropped from the replay to a later client", async () => {
+    // Regression (CodeRabbit PR #210): the pending offer must be rebuilt from
+    // live state so a late-joining tab never sees an already-resumed candidate.
+    writeConfig("ask");
+    const id = "eeee1111-2222-3333-4444-555555555555";
+    seedCandidate(sessionsDir, id, true);
+    const port = await boot();
+    // First client sees the offer.
+    expect((await connectAndCollect(port)).filter((m) => m.type === "recovery_offer")).toHaveLength(1);
+    // Simulate the candidate being resumed: a bridge attaches, clearing
+    // dataUnavailable. The next connection must NOT receive a stale offer.
+    const s = server.sessionManager.get(id);
+    if (s) s.dataUnavailable = false;
+    expect((await connectAndCollect(port)).filter((m) => m.type === "recovery_offer")).toHaveLength(0);
+  });
+
   it("off mode: interrupted session is normalized to ended (no zombie)", async () => {
     // Regression (CodeRabbit PR #210): in `off` mode an interrupted session
     // must NOT be exempted from normalization, or it stays non-`ended` forever.

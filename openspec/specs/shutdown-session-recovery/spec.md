@@ -1,7 +1,7 @@
 # shutdown-session-recovery Specification
 
 ## Purpose
-TBD - created by archiving change reopen-sessions-after-shutdown. Update Purpose after archive.
+Detect sessions that were running when the host shut down or crashed (as opposed to sessions the user closed cleanly), and on the next cold start offer to reopen them — gated by the `reopenSessionsAfterShutdown` setting (`off` / `ask` / `auto`). Detection relies solely on a durable per-session liveness marker in `.meta.json`, never the home-lock.
 ## Requirements
 ### Requirement: Server SHALL stamp a durable liveness marker on running sessions
 
@@ -93,7 +93,7 @@ The existing cold-start restore logic that force-rewrites any non-`ended` sessio
 
 ### Requirement: Server SHALL offer to reopen recovery candidates gated by a setting
 
-On cold start with at least one recovery candidate, the server's behavior SHALL be governed by the `reopenSessionsAfterShutdown` setting: `off` (do NOT classify interrupted sessions as candidates — normalize them to `ended` like any other non-`ended` restored session, so none remain in a non-`ended` "zombie" state), `ask` (broadcast a single recovery offer to all connected clients), or `auto` (resume all candidates without prompting). The default SHALL be `ask`.
+On cold start with at least one interrupted session, the server's behavior SHALL be governed by the `reopenSessionsAfterShutdown` setting: `off` (keep interrupted sessions on the normal restore path so they normalize to `ended` like any other non-`ended` restored session — no recovery offer, no auto-resume, and none left in a non-`ended` "zombie" state), `ask` (broadcast a single recovery offer to all connected clients), or `auto` (resume all candidates without prompting). The default SHALL be `ask`.
 
 #### Scenario: Ask mode broadcasts one offer
 

@@ -45,3 +45,13 @@
 - [x] 8.6 Docs lint: escape `\|` in `docs/file-index-shared.md` union type; add `text` language tags to archived `design.md` fences; correct classifier formula in both.
 - [ ] 8.7 SKIPPED — CodeRabbit "move change bundle out of `archive/`": false positive. This repo's `openspec-archive-change` skill archives to `openspec/changes/archive/<date>-<name>/` by design; location is correct.
 - [ ] 8.8 DEFERRED — 6 CodeRabbit Major comments target the unrelated `register-plugin-automation-events` change bundled into this PR. Recommend splitting that change into its own PR rather than fixing here.
+
+## 9. CodeRabbit re-review fixes (PR #210, round 2)
+
+- [x] 9.1 Auto-resume loop stability: wrap the per-candidate `spawnPiSession` in try/catch (`server.ts`) so one failure logs + continues instead of aborting startup after `fastify.listen()` succeeded.
+- [x] 9.2 Stale-offer replay: rebuild `pendingRecoveryOffer` from live session state in `onConnect` — drop candidates already resumed (`dataUnavailable` false), ended, or removed; clear when none remain, so a late-joining tab never sees a stale candidate list. → verify: test asserts a resumed candidate is dropped from the replay to a later client.
+- [x] 9.3 Off-mode spec wording: reworded `off` to "keep interrupted sessions on the normal restore path → normalize to `ended`; no offer, no auto-resume" to remove the contradiction with the exemption requirement (`openspec/specs/shutdown-session-recovery/spec.md`).
+- [x] 9.4 Filled the archived-spec `Purpose` (was `TBD`).
+- [x] 9.5 `types.ts` comment accuracy: liveness fields ARE broadcast via `session_added`/`session_updated` (session broadcast as-is); comment corrected + classifier formula updated to include `status`.
+- [x] 9.6 Resolved merge conflict with `develop` in the three `docs/file-index-*.md` splits (prefix/suffix union merge — both develop's and this change's annotations retained).
+- [ ] 9.7 DEFERRED — 2 new CodeRabbit minors on the bundled `register-plugin-automation-events` mocks (`flows.list`); belongs with the recommended PR split.

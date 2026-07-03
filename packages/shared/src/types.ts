@@ -147,8 +147,11 @@ export interface DashboardSession {
   /**
    * Liveness marker fields mirrored from `.meta.json` at scan time so
    * cold-start restore can classify interrupted-session recovery candidates
-   * (`live===true && closedReason!=="manual"`). Server-internal; not part of
-   * the steady-state wire contract. See change: reopen-sessions-after-shutdown.
+   * (`live===true && status!=="ended" && closedReason!=="manual"`). Because
+   * `DashboardSession` is broadcast as-is, these fields ARE included in
+   * `session_added` / `session_updated` payloads; clients simply ignore them
+   * (the recovery UI is driven by the dedicated `recovery_offer` message, not
+   * these fields). See change: reopen-sessions-after-shutdown.
    */
   live?: boolean;
   liveEpoch?: number;

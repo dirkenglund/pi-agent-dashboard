@@ -14,6 +14,7 @@ import { createMemoryEventStore, type EventStore } from "./memory-event-store.js
 import { createMemorySessionManager, type SessionManager } from "./memory-session-manager.js";
 import { createPiGateway, type PiGateway } from "./pi-gateway.js";
 import { createBrowserGateway, type BrowserGateway } from "./browser-gateway.js";
+import { createFileWatchManager } from "./file-watch-manager.js";
 import { pluginIntentCache } from "./plugin-intent-cache.js";
 import { createPreferencesStore, type PreferencesStore } from "./preferences-store.js";
 import { createMetaPersistence, type MetaPersistence } from "./meta-persistence.js";
@@ -57,6 +58,7 @@ import { registerManifestRoute } from "./routes/manifest-route.js";
 import { registerSessionRoutes } from "./routes/session-routes.js";
 import { registerGitRoutes } from "./routes/git-routes.js";
 import { registerFileRoutes } from "./routes/file-routes.js";
+import { registerGrepRoutes } from "./routes/grep-routes.js";
 import { registerOpenSpecRoutes } from "./routes/openspec-routes.js";
 import { registerOpenSpecGroupRoutes } from "./routes/openspec-group-routes.js";
 import { createOpenSpecGroupStore, joinGroupIdsToOpenSpecData } from "./openspec-group-store.js";
@@ -93,6 +95,7 @@ import { createModelProxyAuthGate } from "./model-proxy/auth-gate.js";
 import { registerModelProxyRoutes } from "./routes/model-proxy-routes.js";
 import { registerModelProxyApiKeyRoutes } from "./routes/model-proxy-api-key-routes.js";
 import { registerModelProxyRefreshRoutes } from "./routes/model-proxy-refresh-routes.js";
+import { registerModelProxyDiagnosticsRoutes } from "./routes/model-proxy-diagnostics-routes.js";
 import { getModelRegistry, getStreamSimpleFn } from "./model-proxy/registry-singleton.js";
 import { writeConfigPartial } from "./config-api.js";
 import { loadServerEntries, discoverPlugins, getPluginStatusStore, refreshRequirementProbesFor } from "@blackbelt-technology/dashboard-plugin-runtime/server";
@@ -613,6 +616,22 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
 
   const browserGateway = createBrowserGateway(sessionManager, eventStore, piGateway, undefined, pendingForkRegistry, sessionOrderManager, preferencesStore, directoryService, terminalManager, pendingDashboardSpawns, config.maxWsBufferBytes, pendingAttachRegistry, pendingResumeIntents, pendingClientCorrelations, pendingWorktreeBaseRegistry, metaPersistence);
 
+  // Editor-pane changed-on-disk watch: the browser declares its open files via
+  // `watch_files`; the server watches exactly those and pushes `file_changed`.
+  // Torn down on disconnect so no fd leaks. See change: split-editor-workspace.
+  const fileWatchManager = createFileWatchManager();
+  browserGateway.registerHandler("watch_files", (msg: { sessionId?: string; cwd?: string; paths?: unknown }, _ws) => {
+    if (!msg?.sessionId || !msg?.cwd) return;
+    // Gate: only watch under a known session cwd (mirrors /api/file).
+    if (!sessionManager.listAll().some((s) => s.cwd === msg.cwd)) return;
+    // Harden against a malformed client payload: keep only string rel-paths.
+    const paths = Array.isArray(msg.paths) ? msg.paths.filter((p): p is string => typeof p === "string") : [];
+    fileWatchManager.setWatched(_ws, msg.sessionId, msg.cwd, paths, (sessionId, path) =>
+      browserGateway.broadcast({ type: "file_changed", sessionId, path }),
+    );
+  });
+  browserGateway.registerDisconnectHandler((ws) => fileWatchManager.clearConnection(ws));
+
   // Resolve package version once at startup
   const __require = createRequire(import.meta.url);
   let pkgVersion = "unknown";
@@ -621,8 +640,9 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
 
   // Pending cold-start recovery offer (ask mode). Held so it replays to every
   // client that connects after start() broadcast it once — broadcastToAll at
-  // cold start reaches nobody (clients attach later). Cleared is not required
-  // server-side; clients dedupe/dismiss locally ("once per dirty boot").
+  // cold start reaches nobody (clients attach later). On each replay it is
+  // rebuilt from live session state (see onConnect) and cleared once no
+  // recoverable candidate remains. Clients also dedupe/dismiss locally.
   // See change: reopen-sessions-after-shutdown.
   let pendingRecoveryOffer: import("@blackbelt-technology/pi-dashboard-shared/browser-protocol.js").RecoveryOfferMessage | null = null;
 
@@ -639,7 +659,24 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
     };
     const all = [selfServer, ...Array.from(peerServers.values())];
     browserGateway.sendToClient(ws, { type: "servers_discovered", servers: all });
-    if (pendingRecoveryOffer) browserGateway.sendToClient(ws, pendingRecoveryOffer);
+    // Rebuild the pending recovery offer from LIVE session state before
+    // replaying to this connection: drop candidates that have since been
+    // resumed (bridge attached → `dataUnavailable` false), ended, or removed,
+    // so a late-joining tab/device never sees a stale candidate list. Clear
+    // the offer entirely once nothing recoverable remains.
+    // See change: reopen-sessions-after-shutdown.
+    if (pendingRecoveryOffer) {
+      const stillOffered = pendingRecoveryOffer.candidates.filter((c) => {
+        const s = sessionManager.get(c.sessionId);
+        return !!s && s.recoveryCandidate === true && s.dataUnavailable === true && s.status !== "ended";
+      });
+      if (stillOffered.length === 0) {
+        pendingRecoveryOffer = null;
+      } else {
+        pendingRecoveryOffer = { type: "recovery_offer", candidates: stillOffered };
+        browserGateway.sendToClient(ws, pendingRecoveryOffer);
+      }
+    }
   };
 
   // Plugin pi-message dispatch registry + raw-event subscribers.
@@ -895,6 +932,7 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
     if (requestId) worktreeInitRegistry.unsubscribe(requestId);
   });
   registerFileRoutes(fastify, { sessionManager, preferencesStore, networkGuard });
+  registerGrepRoutes(fastify, { sessionManager, networkGuard });
   registerOpenSpecRoutes(fastify, {
     sessionManager,
     preferencesStore,
@@ -1186,6 +1224,9 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
 
       // Register refresh route (JWT-gated)
       registerModelProxyRefreshRoutes(fastify);
+
+      // Register diagnostics route (JWT-gated). See change: filter-oauth-incompatible-models.
+      registerModelProxyDiagnosticsRoutes(fastify);
     }
   }
 
@@ -1762,26 +1803,35 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
           const resumeConfig = loadConfig();
           for (const cand of recoveryCandidates) {
             if (!cand.sessionFile) continue;
-            // Tag the resume intent so the ended→alive reattach branch keeps
-            // the slot; dedupes concurrent acceptances. Mirrors the core of
-            // handleResumeSession (no ws at cold start).
-            pendingResumeIntents.record(cand.id, "keep");
-            const result = await spawnPiSession(cand.cwd, {
-              sessionFile: cand.sessionFile,
-              mode: "continue",
-              strategy: resumeConfig.spawnStrategy,
-            });
-            if (result.process && result.pid) {
-              browserGateway.headlessPidRegistry.register(
-                result.pid,
-                cand.cwd,
-                result.process,
-                result.spawnToken,
-                keeperOptsFromSpawnResult(result),
-              );
-            }
-            if (result.dashboardSpawned && result.success) {
-              pendingDashboardSpawns.set(cand.cwd, (pendingDashboardSpawns.get(cand.cwd) ?? 0) + 1);
+            // Isolate per-candidate failures: `spawnPiSession` can throw (fs
+            // error, cwd race). An unhandled throw here would abort the rest
+            // of the recovery loop AND the remainder of start() even though
+            // the HTTP/WS server is already live. Mirror the try/catch the
+            // plugin spawnSession hook uses. See change: reopen-sessions-after-shutdown.
+            try {
+              // Tag the resume intent so the ended→alive reattach branch keeps
+              // the slot; dedupes concurrent acceptances. Mirrors the core of
+              // handleResumeSession (no ws at cold start).
+              pendingResumeIntents.record(cand.id, "keep");
+              const result = await spawnPiSession(cand.cwd, {
+                sessionFile: cand.sessionFile,
+                mode: "continue",
+                strategy: resumeConfig.spawnStrategy,
+              });
+              if (result.process && result.pid) {
+                browserGateway.headlessPidRegistry.register(
+                  result.pid,
+                  cand.cwd,
+                  result.process,
+                  result.spawnToken,
+                  keeperOptsFromSpawnResult(result),
+                );
+              }
+              if (result.dashboardSpawned && result.success) {
+                pendingDashboardSpawns.set(cand.cwd, (pendingDashboardSpawns.get(cand.cwd) ?? 0) + 1);
+              }
+            } catch (err) {
+              console.error(`[dashboard] auto-recovery resume failed for ${cand.id} (${cand.cwd}):`, err);
             }
           }
         }
