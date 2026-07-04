@@ -1,0 +1,148 @@
+{
+  "covered": 18,
+  "total": 19,
+  "pct": 95,
+  "references": [
+    "gdsfactory",
+    "PhotonForge",
+    "Tidy3D",
+    "SAX",
+    "meow",
+    "KLayout"
+  ],
+  "matrix": [
+    {
+      "axis": "Parametric PCell library",
+      "use_case": "build any of 275 foundry-class cells",
+      "endpoints": "/component",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Layout \u2194 netlist extraction",
+      "use_case": "derive connectivity from geometry",
+      "endpoints": "/netlist",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Waveguide routing",
+      "use_case": "bus + N\u00d7N de-conflicted routing",
+      "endpoints": "/route, /route_bundle",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Port marshalling",
+      "use_case": "redirect N ports to one edge",
+      "endpoints": "/route_ports_to_side",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Fiber I/O packaging",
+      "use_case": "grating array + single-fiber edge",
+      "endpoints": "/add_fiber_array, /add_fiber_single",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Electrical packaging",
+      "use_case": "bond-pad I/O",
+      "endpoints": "/add_pads",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Circuit simulation (S-params)",
+      "use_case": "MZI / ring transfer function",
+      "endpoints": "/circuit_sparams",
+      "reference": "SAX",
+      "status": "covered"
+    },
+    {
+      "axis": "Eigenmode expansion (EME)",
+      "use_case": "taper insertion loss",
+      "endpoints": "/eme",
+      "reference": "meow",
+      "status": "covered"
+    },
+    {
+      "axis": "Mode solve + dispersion",
+      "use_case": "n_eff / n_group vs wavelength",
+      "endpoints": "/mode_dispersion",
+      "reference": "Tidy3D",
+      "status": "covered"
+    },
+    {
+      "axis": "Full-wave FDTD S-params",
+      "use_case": "per-port S-matrix batch",
+      "endpoints": "/fdtd_component_modeler",
+      "reference": "Tidy3D",
+      "status": "covered (solve cost-gated)"
+    },
+    {
+      "axis": "Inverse design / optimization",
+      "use_case": "50/50 directional coupler",
+      "endpoints": "/optimize",
+      "reference": "SAX + SciPy",
+      "status": "covered"
+    },
+    {
+      "axis": "Schematic-driven layout",
+      "use_case": "routed netlist \u2192 place + auto-route",
+      "endpoints": "/route_from_yaml",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "DRC sign-off",
+      "use_case": "design-rule check on a built device",
+      "endpoints": "/verify",
+      "reference": "KLayout",
+      "status": "covered"
+    },
+    {
+      "axis": "Device-level LVS",
+      "use_case": "net-level layout-vs-schematic",
+      "endpoints": "/device_lvs",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Mask export (OASIS)",
+      "use_case": "foundry handoff",
+      "endpoints": "/oasis",
+      "reference": "KLayout",
+      "status": "covered"
+    },
+    {
+      "axis": "Coherent transceiver design",
+      "use_case": "single-pol Tx + Rx",
+      "endpoints": "/coh_tx, /coh_rx",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "Optical phased array",
+      "use_case": "LiDAR splitter\u2192phase\u2192antenna",
+      "endpoints": "/lidar",
+      "reference": "gdsfactory",
+      "status": "covered"
+    },
+    {
+      "axis": "PIC circuit (typed ports + tech)",
+      "use_case": "multi-reference circuit S-matrix",
+      "endpoints": "PhotonForge /circuit",
+      "reference": "PhotonForge",
+      "status": "covered"
+    },
+    {
+      "axis": "Foundry PDK (qualified deck)",
+      "use_case": "load a foundry technology",
+      "endpoints": "\u2014",
+      "reference": "gdsfactory / PhotonForge",
+      "status": "gated"
+    }
+  ]
+}

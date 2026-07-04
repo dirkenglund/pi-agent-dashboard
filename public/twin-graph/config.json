@@ -1,0 +1,384 @@
+{
+  "nodeTypes": {
+    "system": {
+      "color": "#4dabf7",
+      "shape": "round-rectangle",
+      "size": 30
+    },
+    "subsystem": {
+      "color": "#3bc9db",
+      "shape": "round-rectangle",
+      "size": 24
+    },
+    "port": {
+      "color": "#20c997",
+      "shape": "tag",
+      "size": 14
+    },
+    "requirement": {
+      "color": "#868e96",
+      "shape": "ellipse",
+      "size": 19
+    },
+    "model_run": {
+      "color": "#9775fa",
+      "shape": "diamond",
+      "size": 24
+    },
+    "artifact": {
+      "color": "#f59f00",
+      "shape": "ellipse",
+      "size": 16
+    },
+    "test": {
+      "color": "#748ffc",
+      "shape": "tag",
+      "size": 16
+    },
+    "vvuq": {
+      "color": "#e599f7",
+      "shape": "hexagon",
+      "size": 18
+    },
+    "parameter": {
+      "color": "#ff922b",
+      "shape": "round-rectangle",
+      "size": 20
+    },
+    "literature": {
+      "color": "#f783ac",
+      "shape": "diamond",
+      "size": 18
+    },
+    "design_exercise": {
+      "color": "#2d98da",
+      "shape": "ellipse",
+      "size": 24
+    }
+  },
+  "statusColors": {
+    "pass": "#37b24d",
+    "fail": "#f03e3e",
+    "pending": "#fab005",
+    "ACCEPTED": "#37b24d"
+  },
+  "edgeStyles": {
+    "DECOMPOSES": {
+      "line-style": "dashed",
+      "line-color": "#7a8696"
+    },
+    "VERIFIES": {
+      "line-color": "#9775fa",
+      "target-arrow-color": "#9775fa"
+    },
+    "TESTS": {
+      "line-color": "#748ffc",
+      "target-arrow-color": "#748ffc"
+    },
+    "VVUQ_VERIFIES": {
+      "line-color": "#e599f7",
+      "target-arrow-color": "#e599f7",
+      "line-style": "dotted"
+    },
+    "AFFECTS": {
+      "line-color": "#ff922b",
+      "target-arrow-color": "#ff922b",
+      "line-style": "dashed"
+    },
+    "OPTIMIZES": {
+      "line-color": "#2d98da",
+      "target-arrow-color": "#2d98da"
+    }
+  },
+  "hierarchyEdges": [
+    "CONTAINS",
+    "REQUIRES",
+    "DECOMPOSES"
+  ],
+  "layouts": [
+    "cose",
+    "breadthfirst",
+    "circle",
+    "concentric",
+    "grid"
+  ],
+  "defaultLayout": "breadthfirst",
+  "grouping": {
+    "maxVisible": 16,
+    "by": "type",
+    "anchorTypes": [
+      "system",
+      "subsystem"
+    ],
+    "semanticZoom": {
+      "expandPx": 150,
+      "collapsePx": 130
+    },
+    "alwaysGroupTypes": [
+      "parameter"
+    ]
+  },
+  "background": "#0e1116",
+  "labelZoom": {
+    "target": 13,
+    "min": 13,
+    "max": 60,
+    "wrapPx": 140
+  },
+  "style": [
+    {
+      "selector": "node",
+      "style": {
+        "background-color": "data(color)",
+        "label": "data(label)",
+        "color": "#f0f6fc",
+        "font-size": "13px",
+        "font-family": "Segoe UI, system-ui, sans-serif",
+        "font-weight": 600,
+        "min-zoomed-font-size": 12,
+        "text-outline-width": 2,
+        "text-outline-color": "#0e1116",
+        "text-valign": "center",
+        "text-halign": "right",
+        "text-margin-x": 5,
+        "text-wrap": "wrap",
+        "text-max-width": "140px",
+        "shape": "data(shape)",
+        "border-width": 1,
+        "border-color": "#0e1116"
+      }
+    },
+    {
+      "selector": "node[size]",
+      "style": {
+        "width": "data(size)",
+        "height": "data(size)"
+      }
+    },
+    {
+      "selector": "node[statusColor]",
+      "style": {
+        "border-width": 4,
+        "border-color": "data(statusColor)"
+      }
+    },
+    {
+      "selector": "node:selected",
+      "style": {
+        "border-width": 3,
+        "border-color": "#ffffff"
+      }
+    },
+    {
+      "selector": "edge",
+      "style": {
+        "width": 2.4,
+        "line-color": "#c9d1d9",
+        "target-arrow-color": "#c9d1d9",
+        "target-arrow-shape": "triangle",
+        "arrow-scale": 1,
+        "curve-style": "bezier",
+        "label": "data(label)",
+        "font-size": "12px",
+        "font-family": "Segoe UI, system-ui, sans-serif",
+        "color": "#c9d1d9",
+        "min-zoomed-font-size": 12,
+        "text-outline-width": 2,
+        "text-outline-color": "#0e1116",
+        "text-rotation": "autorotate",
+        "text-wrap": "ellipsis",
+        "text-max-width": "90px"
+      }
+    },
+    {
+      "selector": ".dim",
+      "style": {
+        "opacity": 0.12
+      }
+    },
+    {
+      "selector": "node[?isGroup]",
+      "style": {
+        "background-color": "data(color)",
+        "background-opacity": 0.12,
+        "border-width": 1,
+        "border-color": "#9aa4af",
+        "border-style": "dashed",
+        "shape": "round-rectangle",
+        "label": "data(label)",
+        "text-valign": "top",
+        "text-halign": "center",
+        "text-wrap": "none",
+        "font-size": "14px",
+        "font-family": "Segoe UI, system-ui, sans-serif",
+        "font-weight": 600,
+        "color": "#f0f6fc",
+        "text-outline-width": 2,
+        "text-outline-color": "#0e1116",
+        "padding": "16px",
+        "text-margin-y": 2
+      }
+    },
+    {
+      "selector": "node.cy-expand-collapse-collapsed-node",
+      "style": {
+        "background-opacity": 0.22,
+        "border-style": "solid",
+        "text-valign": "center"
+      }
+    },
+    {
+      "selector": "edge.cy-expand-collapse-meta-edge",
+      "style": {
+        "opacity": 0.85,
+        "width": 1.8,
+        "line-color": "#c9d1d9",
+        "target-arrow-color": "#c9d1d9",
+        "label": ""
+      }
+    }
+  ],
+  "legend": [
+    {
+      "key": "system",
+      "label": "System"
+    },
+    {
+      "key": "subsystem",
+      "label": "Subsystem"
+    },
+    {
+      "key": "requirement",
+      "label": "Requirement"
+    },
+    {
+      "key": "model_run",
+      "label": "Model run"
+    },
+    {
+      "key": "test",
+      "label": "Test"
+    },
+    {
+      "key": "vvuq",
+      "label": "VVUQ check"
+    },
+    {
+      "key": "parameter",
+      "label": "Parameter"
+    },
+    {
+      "key": "artifact",
+      "label": "Artifact / figure"
+    },
+    {
+      "key": "literature",
+      "label": "Literature"
+    },
+    {
+      "key": "design_exercise",
+      "label": "Design exercise"
+    }
+  ],
+  "views": [
+    {
+      "id": "system-diagram",
+      "label": "System Diagram",
+      "kind": "graph-types",
+      "types": [
+        "system",
+        "subsystem",
+        "port",
+        "design_exercise"
+      ],
+      "layout": "breadthfirst"
+    },
+    {
+      "id": "overview",
+      "label": "Overview",
+      "kind": "graph",
+      "layout": "breadthfirst"
+    },
+    {
+      "id": "flow",
+      "label": "Flow",
+      "kind": "graph-layout",
+      "layout": "cose",
+      "edgePrefixes": [
+        "FLOW",
+        "COUPLES"
+      ]
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency",
+      "kind": "graph-layout",
+      "layout": "cose",
+      "edgePrefixes": [
+        "REQUIRES",
+        "CONTAINS",
+        "DECOMPOSES",
+        "AFFECTS"
+      ]
+    },
+    {
+      "id": "verification",
+      "label": "Verification",
+      "kind": "graph-layout",
+      "layout": "cose",
+      "edgePrefixes": [
+        "VERIFIES",
+        "TESTS",
+        "VVUQ_VERIFIES",
+        "BENCHMARKS"
+      ]
+    },
+    {
+      "id": "design-exercises",
+      "label": "Design Exercises",
+      "kind": "graph-layout",
+      "layout": "breadthfirst",
+      "edgePrefixes": [
+        "OPTIMIZES"
+      ]
+    },
+    {
+      "id": "design-graph",
+      "label": "Design graph",
+      "kind": "graph-edit",
+      "layout": "breadthfirst"
+    },
+    {
+      "id": "schematic",
+      "label": "Schematics",
+      "kind": "mermaid"
+    },
+    {
+      "id": "scene3d",
+      "label": "3D Scene",
+      "kind": "overlay"
+    },
+    {
+      "id": "whatif",
+      "label": "What-If",
+      "kind": "overlay"
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback",
+      "kind": "overlay"
+    },
+    {
+      "id": "fleet",
+      "label": "Fleet",
+      "kind": "overlay"
+    }
+  ],
+  "ragEndpoint": "https://nanobeam-twin-rag-580973493460.us-central1.run.app",
+  "demoEndpoint": "https://gdsfactory-pdk-v1-ffxbjjrskq-uc.a.run.app",
+  "navLink": {
+    "href": "design_exercise.html",
+    "label": "\u25b6 Design exercises",
+    "title": "interactive worked-design-model exercises (inverse design \u2192 real scipy argmin)"
+  }
+}

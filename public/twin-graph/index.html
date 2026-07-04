@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // #123: theme bootstrap BEFORE first paint (no flash) — the cmdbar button in
+    // explorer.js toggles data-theme; explorer.css defines both palettes.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+  <title>engineering twin explorer</title>
+  <!-- #23: recodeanything.com fonts — EB Garamond (serif headings) + JetBrains Mono (code) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app/explorer.css">
+  <link rel="stylesheet" href="app/console.css">
+  <link rel="stylesheet" href="app/fleet.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.2/cytoscape.min.js"></script>
+  <!-- #27/#14 hierarchical grouping: collapse many nodes into group boxes (cytoscape-expand-collapse) -->
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-expand-collapse@4.1.1/cytoscape-expand-collapse.js"></script>
+  <!-- WC-43 design-graph editor: draw typed wires between operator nodes (cytoscape-edgehandles).
+       The v4 UMD externalizes lodash (`_.memoize` / `_.throttle` are its ONLY two deps); rather than
+       pull all of lodash from a CDN, provide a self-contained 2-function shim so the extension
+       registers offline/CSP-safe. Guarded so real lodash wins if ever loaded. -->
+  <script>
+    if (!window._) window._ = {
+      memoize: function (fn, resolver) {
+        var memo = function () {
+          var key = resolver ? resolver.apply(this, arguments) : arguments[0];
+          if (memo.cache.has(key)) return memo.cache.get(key);
+          var r = fn.apply(this, arguments); memo.cache.set(key, r); return r;
+        };
+        memo.cache = new Map(); return memo;
+      },
+      throttle: function (fn, wait) {
+        var last = 0, timer = null, lastArgs = null, wait_ = wait || 0;
+        var invoke = function (t, args) { last = t; return fn.apply(this, args); };
+        var t = function () {
+          var now = Date.now(); if (!last) last = now;
+          var remaining = wait_ - (now - last); lastArgs = arguments;
+          if (remaining <= 0) { if (timer) { clearTimeout(timer); timer = null; } return invoke(now, arguments); }
+          if (!timer) timer = setTimeout(function () { timer = null; invoke(Date.now(), lastArgs); }, remaining);
+        };
+        t.cancel = function () { if (timer) clearTimeout(timer); timer = null; last = 0; };
+        return t;
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.js"></script>
+  <!-- #27 item 2: the Schematics tab renders data.meta.schematic_mermaid (UML-style block diagram) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css"><!-- #23: light syntax theme for the paper bg -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script type="importmap">{"imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+  <!-- Generic shell: pure data + config + css + functions.
+       Project content lives entirely in config.json + data/twin.json. -->
+  <div id="app"></div>
+  <script src="app/explorer.js"></script>
+  <!-- Fleet panel: pure render fns + polling shell; dormant until #fleetToggle opens it -->
+  <script src="app/fleet.js"></script>
+  <!-- Capabilities catalog: renders baked data/capabilities.json; opens via #capsToggle -->
+  <script src="app/capabilities.js"></script>
+  <script>
+    // #43: fetch the per-project bundle ({config,data}) from the orchestrator (identity + config +
+    // graph, live per ?project=). Fall back to the BAKED static bundle on the pure-static mirror (no
+    // /api/bundle there). Project data is never baked into this generic shell — only into data/.
+    var _proj = new URLSearchParams(location.search).get("project");
+    function twinBundleURL() {
+      return _proj ? "/api/bundle?project=" + encodeURIComponent(_proj) : "/api/bundle";
+    }
+    // The default project (nanobeam) lives at config.json + data/twin.json; every other project that
+    // has a baked bundle is self-contained at data/bundles/<id>.json ({config, meta, graph}).
+    function mountDefault() {
+      return Promise.all([
+        fetch("config.json").then((r) => r.json()),
+        fetch("data/twin.json").then((r) => r.json()),
+      ]).then((a) => ExplorerApp.mount(a[0], a[1]));
+    }
+    function mountStaticProject() {
+      // Data-driven, no baked project id: try the project's self-contained bundle; the DEFAULT project
+      // has no data/bundles/<id>.json (it lives at config.json + data/twin.json) so it 404s → mountDefault.
+      if (!_proj) return mountDefault();
+      return fetch("data/bundles/" + encodeURIComponent(_proj) + ".json")
+        .then((r) => { if (!r.ok) throw new Error("no static bundle"); return r.json(); })
+        // a baked bundle MAY carry its own config; data = the {meta, graph, links} the explorer renders.
+        // If a bundle has a graph but no config (e.g. ring-add-drop.json), render its OWN graph with the
+        // generic config.json — do NOT fall through to mountDefault, which would load the WRONG project
+        // (the default nanobeam twin) and make the project's own sim/material nodes appear absent (#210).
+        .then((b) => {
+          var data = { meta: b.meta, graph: b.graph, links: b.links || [] };
+          if (b.config) return ExplorerApp.mount(b.config, data);
+          return fetch("config.json").then((r) => r.json()).then((cfg) => ExplorerApp.mount(cfg, data));
+        })
+        .catch(mountDefault);
+    }
+    fetch(twinBundleURL())
+      .then((r) => { if (!r.ok || r.status === 204) throw new Error("no bundle"); return r.json(); })
+      .then((b) => ExplorerApp.mount(b.config, b.data))
+      .catch(mountStaticProject)
+      .catch((e) => {
+        document.getElementById("app").innerHTML =
+          '<p style="color:#f03e3e;padding:24px;font-family:sans-serif">Failed to load twin — ' + e + "</p>";
+      });
+  </script>
+  <!-- Editing layer: dormant on the static mirror, activates when workbench.py is present -->
+  <script src="app/workbench.js"></script>
+  <!-- opencode console + selection bridge: dormant on the mirror, activates with the workbench -->
+  <script src="app/console.js"></script>
+  <!-- 3D Scenes Studio: ES module, exposes window.mountScene / window.__scene -->
+  <script type="module" src="app/scene3d.js"></script>
+</body>
+</html>

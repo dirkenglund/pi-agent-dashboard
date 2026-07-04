@@ -1,0 +1,125 @@
+{
+  "server": "vvuq.dirkenglund.org",
+  "server_git_sha": "7573383fc871dd65e038baa2eb8756e5483cd8a9",
+  "generated_utc": "2026-06-16T23:19:46+00:00",
+  "method": "Lean formal verification (/api/v1/lean/verify — axiom+sorry audited) of the CMT identities, with numerics from the executable spec (design/verify.py). Intrinsic Q is FDTD-measured (design/fdtd/fdtd_results.yaml).",
+  "provenance": {
+    "intrinsic_Q_source": "design/fdtd/fdtd_results.yaml",
+    "Qi": 21907,
+    "Qc": 24098,
+    "coupling_assumption": "Qc = 1.1*Qi (near-critical)"
+  },
+  "verifications": [
+    {
+      "claim": "Loaded Q = Qi·Qc/(Qi+Qc), Qi=21907 (FDTD final retune), Qc=24098 → 7360.3 ≥ 10000. [Lean loaded_Q_identity: sorry-free]",
+      "verdict": "REJECTED",
+      "computed": 7360.27869421309,
+      "expected": 10000.0,
+      "rel_error": 0.0,
+      "covers": "SYS-002",
+      "numeric": {
+        "metric": "quality_factor",
+        "operator": ">=",
+        "target": 10000.0,
+        "measured": 7360.27869421309,
+        "pass": false,
+        "source": "design/verify.py"
+      },
+      "lean": {
+        "theorem": "loaded_Q_identity",
+        "verified": true,
+        "has_sorry": false,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "suspicious_patterns": [],
+        "compilation_time_ms": 16504,
+        "endpoint": "/api/v1/lean/verify",
+        "source_sha256": "7e1242a36d5779703a52a1b0336d49c3ea770b7a13b52048c23ebf38f4221541"
+      }
+    },
+    {
+      "claim": "Side-coupled notch extinction (CMT, Qc=1.1·Qi) → 0.03 dB ≥ 20 dB. [Lean notch_T_le_one: transmission bounded ≤ 1]",
+      "verdict": "REJECTED",
+      "computed": 0.03,
+      "expected": 20.0,
+      "rel_error": 0.0,
+      "covers": "SYS-003",
+      "numeric": {
+        "metric": "extinction_ratio_dB",
+        "operator": ">=",
+        "target": 20.0,
+        "measured": 0.03,
+        "pass": false,
+        "source": "design/verify.py"
+      },
+      "lean": {
+        "theorem": "notch_T_le_one",
+        "verified": true,
+        "has_sorry": false,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "suspicious_patterns": [],
+        "compilation_time_ms": 15192,
+        "endpoint": "/api/v1/lean/verify",
+        "source_sha256": "f4b85ddeeee706b16de1aba55ddcf574199a0134c32c31f2e6f4c5b5f77d3c15"
+      }
+    },
+    {
+      "claim": "Passband insertion loss (CMT, lossless bus) → 0.00 dB ≤ 3 dB. [Lean notch_T_le_one: transmission ≤ 1 ⇒ IL ≥ 0]",
+      "verdict": "ACCEPTED",
+      "computed": 0.0,
+      "expected": 3.0,
+      "rel_error": 0.0,
+      "covers": "SYS-004",
+      "numeric": {
+        "metric": "insertion_loss_dB",
+        "operator": "<=",
+        "target": 3.0,
+        "measured": 0.0,
+        "pass": true,
+        "source": "design/verify.py"
+      },
+      "lean": {
+        "theorem": "notch_T_le_one",
+        "verified": true,
+        "has_sorry": false,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "suspicious_patterns": [],
+        "compilation_time_ms": 15192,
+        "endpoint": "/api/v1/lean/verify",
+        "source_sha256": "f4b85ddeeee706b16de1aba55ddcf574199a0134c32c31f2e6f4c5b5f77d3c15"
+      }
+    }
+  ],
+  "structural_proofs": [
+    {
+      "claim": "loaded Q at critical coupling ≤ Qi/2 — SYS-002 is bounded by the cavity Qi, not the coupling (#62 direction-3 ceiling: raising Qi is the only lever)",
+      "covers": "SYS-002",
+      "verdict": "VERIFIED",
+      "lean": {
+        "theorem": "loaded_Q_ceiling",
+        "verified": true,
+        "has_sorry": false,
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "suspicious_patterns": [],
+        "compilation_time_ms": 15651,
+        "endpoint": "/api/v1/lean/verify",
+        "source_sha256": "58736d6884a2731cc9c1d074abdde4a410033e15df228e0a3c9fbf3e41d652bb"
+      }
+    }
+  ]
+}

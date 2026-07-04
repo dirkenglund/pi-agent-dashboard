@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "title": "Ring Add-Drop Filter",
+    "subtitle": "real gf ring_double + SAX \u2014 4/4 verified",
+    "summary": {
+      "requirements": "4/4 pass",
+      "gated": "none \u2014 all 4 specs pass"
+    }
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "ring-sys",
+        "label": "Ring Add-Drop Filter",
+        "type": "system",
+        "props": [
+          [
+            "model",
+            "gf.components.ring_double + SAX circuit"
+          ],
+          [
+            "verification",
+            "gdsfactory layout + SAX circuit (no-drift vs Bogaerts analytic)"
+          ]
+        ]
+      },
+      {
+        "id": "p-radius",
+        "label": "radius_um",
+        "type": "parameter",
+        "props": [
+          [
+            "value",
+            "12.5"
+          ]
+        ]
+      },
+      {
+        "id": "p-neff",
+        "label": "n_eff",
+        "type": "parameter",
+        "props": [
+          [
+            "value",
+            "2.4"
+          ]
+        ]
+      },
+      {
+        "id": "p-ng",
+        "label": "n_g (group index)",
+        "type": "parameter",
+        "props": [
+          [
+            "value",
+            "4.2"
+          ]
+        ]
+      },
+      {
+        "id": "p-r",
+        "label": "self_coupling_r",
+        "type": "parameter",
+        "props": [
+          [
+            "value",
+            "0.95"
+          ]
+        ]
+      },
+      {
+        "id": "SYS-RING-001",
+        "label": "SYS-RING-001",
+        "type": "requirement",
+        "status": "pass",
+        "metric": "resonance \u2208 [1295,1305] nm",
+        "target": [
+          1295.0,
+          1305.0
+        ],
+        "measured": 1299.98,
+        "props": [
+          [
+            "requirement",
+            "resonance \u2208 [1295,1305] nm"
+          ],
+          [
+            "measured",
+            "1299.980"
+          ],
+          [
+            "status",
+            "PASS"
+          ]
+        ]
+      },
+      {
+        "id": "SYS-RING-002",
+        "label": "SYS-RING-002",
+        "type": "requirement",
+        "status": "pass",
+        "metric": "FSR \u2265 5 nm",
+        "target": 5.0,
+        "measured": 5.099999999999909,
+        "props": [
+          [
+            "requirement",
+            "FSR \u2265 5 nm"
+          ],
+          [
+            "measured",
+            "5.100"
+          ],
+          [
+            "status",
+            "PASS"
+          ]
+        ]
+      },
+      {
+        "id": "SYS-RING-003",
+        "label": "SYS-RING-003",
+        "type": "requirement",
+        "status": "pass",
+        "metric": "drop ER \u2265 10 dB",
+        "target": 10.0,
+        "measured": 25.76039862259335,
+        "props": [
+          [
+            "requirement",
+            "drop ER \u2265 10 dB"
+          ],
+          [
+            "measured",
+            "25.760"
+          ],
+          [
+            "status",
+            "PASS"
+          ]
+        ]
+      },
+      {
+        "id": "SYS-RING-004",
+        "label": "SYS-RING-004",
+        "type": "requirement",
+        "status": "pass",
+        "metric": "loaded Q \u2265 2000",
+        "target": 2000.0,
+        "measured": 7428.457142859073,
+        "props": [
+          [
+            "requirement",
+            "loaded Q \u2265 2000"
+          ],
+          [
+            "measured",
+            "7428.457"
+          ],
+          [
+            "status",
+            "PASS"
+          ]
+        ]
+      },
+      {
+        "id": "run-ring",
+        "label": "ring SAX-circuit run (n_g=4.2)",
+        "type": "model_run",
+        "props": [
+          [
+            "fsr_nm",
+            "5.100"
+          ],
+          [
+            "loaded_Q",
+            "7428"
+          ],
+          [
+            "resonance_wl_nm",
+            "1299.98"
+          ],
+          [
+            "drop_er_db",
+            "25.8"
+          ]
+        ]
+      },
+      {
+        "id": "verified-design",
+        "label": "verified (4/4)",
+        "type": "artifact",
+        "status": "pass",
+        "props": [
+          [
+            "verdict",
+            "all 4 specs PASS"
+          ],
+          [
+            "model",
+            "gf.components.ring_double + SAX circuit"
+          ],
+          [
+            "note",
+            "R=12.5um meets FSR\u22655nm with physical n_g=4.2"
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "source": "p-radius",
+        "target": "ring-sys",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "p-neff",
+        "target": "ring-sys",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "p-ng",
+        "target": "ring-sys",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "p-r",
+        "target": "ring-sys",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "SYS-RING-001",
+        "target": "ring-sys",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "SYS-RING-002",
+        "target": "ring-sys",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "SYS-RING-003",
+        "target": "ring-sys",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "SYS-RING-004",
+        "target": "ring-sys",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "run-ring",
+        "target": "SYS-RING-001",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "run-ring",
+        "target": "SYS-RING-002",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "run-ring",
+        "target": "SYS-RING-003",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "run-ring",
+        "target": "SYS-RING-004",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "run-ring",
+        "target": "verified-design",
+        "label": "PRODUCES"
+      }
+    ]
+  }
+}

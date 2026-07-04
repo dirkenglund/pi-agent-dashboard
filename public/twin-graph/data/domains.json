@@ -1,0 +1,86 @@
+[
+ {
+  "domain_id": "phc-nanobeam-filter",
+  "label": "PhC Nanobeam Filter",
+  "version": "1.0.0",
+  "namespace": "Phcnb"
+ },
+ {
+  "domain_id": "gf-add-fiber-array",
+  "label": "Fiber-array I/O packaging",
+  "version": "1.0.0",
+  "namespace": "AddFiberArray"
+ },
+ {
+  "domain_id": "gf-coh-rx",
+  "label": "Coherent receiver (single-pol)",
+  "version": "1.0.0",
+  "namespace": "CohRx"
+ },
+ {
+  "domain_id": "gf-coh-tx",
+  "label": "Coherent transmitter (single-pol)",
+  "version": "1.0.0",
+  "namespace": "CohTx"
+ },
+ {
+  "domain_id": "gf-coupler",
+  "label": "Directional coupler (inverse-designed)",
+  "version": "1.0.0",
+  "namespace": "Coupler"
+ },
+ {
+  "domain_id": "gf-lidar",
+  "label": "Optical phased array (LiDAR)",
+  "version": "1.0.0",
+  "namespace": "Lidar"
+ },
+ {
+  "domain_id": "gf-mmi1x2",
+  "label": "1\u00d72 MMI power splitter",
+  "version": "1.0.0",
+  "namespace": "Mmi1x2"
+ },
+ {
+  "domain_id": "gf-mmi2x2",
+  "label": "2\u00d72 MMI coupler",
+  "version": "1.0.0",
+  "namespace": "Mmi2x2"
+ },
+ {
+  "domain_id": "gf-mzi",
+  "label": "Mach\u2013Zehnder interferometer",
+  "version": "1.0.0",
+  "namespace": "Mzi"
+ },
+ {
+  "domain_id": "gf-ring-double",
+  "label": "Add\u2013drop ring filter",
+  "version": "1.0.0",
+  "namespace": "RingDouble"
+ },
+ {
+  "domain_id": "gf-ring-single",
+  "label": "All-pass ring resonator",
+  "version": "1.0.0",
+  "namespace": "RingSingle"
+ },
+ {
+  "domain_id": "gf-route-bundle",
+  "label": "N\u00d7N bundle routing",
+  "version": "1.0.0",
+  "namespace": "RouteBundle"
+ },
+ {
+  "domain_id": "gf-spiral",
+  "label": "Spiral delay line",
+  "version": "1.0.0",
+  "namespace": "Spiral"
+ },
+ {
+  "domain_id": "ring-add-drop",
+  "label": "Ring Add-Drop Filter",
+  "version": "1.0.0",
+  "namespace": "RingAddDrop"
+ }
+]

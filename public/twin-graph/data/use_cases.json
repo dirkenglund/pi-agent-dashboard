@@ -1,0 +1,133 @@
+[
+  {
+    "key": "mzi",
+    "title": "Mach\u2013Zehnder interferometer",
+    "what": "Full flow: PCell layout \u2192 extracted netlist \u2192 circuit S-parameter transfer function.",
+    "axes": [
+      "layout",
+      "netlist",
+      "circuit sim"
+    ],
+    "validated_vs": "gdsfactory + SAX",
+    "img": "assets/reproductions/mzi.png"
+  },
+  {
+    "key": "ring_double",
+    "title": "Add\u2013drop ring filter",
+    "what": "Bus-coupled ring resonator with through + drop ports \u2014 a WDM filter building block.",
+    "axes": [
+      "layout",
+      "netlist"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/ring_double.png"
+  },
+  {
+    "key": "ring_single",
+    "title": "All-pass ring resonator",
+    "what": "Single-bus ring \u2014 phase/delay element and notch filter.",
+    "axes": [
+      "layout",
+      "netlist"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/ring_single.png"
+  },
+  {
+    "key": "mmi1x2",
+    "title": "1\u00d72 MMI power splitter",
+    "what": "Multimode-interference 50/50 splitter, the standard tree-network primitive.",
+    "axes": [
+      "layout"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/mmi1x2.png"
+  },
+  {
+    "key": "mmi2x2",
+    "title": "2\u00d72 MMI coupler",
+    "what": "Balanced 2\u00d72 coupler for interferometers and switches.",
+    "axes": [
+      "layout",
+      "circuit sim"
+    ],
+    "validated_vs": "gdsfactory + SAX",
+    "img": "assets/reproductions/mmi2x2.png"
+  },
+  {
+    "key": "coupler",
+    "title": "Directional coupler (inverse-designed)",
+    "what": "Evanescent coupler whose length is OPTIMIZED to a 50/50 split target.",
+    "axes": [
+      "layout",
+      "inverse design"
+    ],
+    "validated_vs": "SAX + SciPy",
+    "img": "assets/reproductions/coupler.png"
+  },
+  {
+    "key": "spiral",
+    "title": "Spiral delay line",
+    "what": "Compact long-path waveguide for true-time delay / loss test structures.",
+    "axes": [
+      "layout"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/spiral.png"
+  },
+  {
+    "key": "route_bundle",
+    "title": "N\u00d7N bundle routing",
+    "what": "River-route a bundle of ports as a group, de-conflicted \u2014 fan-out interconnect.",
+    "axes": [
+      "routing"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/route_bundle.png"
+  },
+  {
+    "key": "add_fiber_array",
+    "title": "Fiber-array I/O packaging",
+    "what": "Attach a grating-coupler fiber array \u2014 wafer-scale optical I/O.",
+    "axes": [
+      "fiber I/O",
+      "routing"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/add_fiber_array.png"
+  },
+  {
+    "key": "coh_tx",
+    "title": "Coherent transmitter (single-pol)",
+    "what": "IQ modulator: splitter + MZM array + phase shifters + pads.",
+    "axes": [
+      "layout",
+      "electrical"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/coh_tx.png"
+  },
+  {
+    "key": "coh_rx",
+    "title": "Coherent receiver (single-pol)",
+    "what": "90\u00b0 hybrid + balanced detectors \u2014 coherent detection front-end.",
+    "axes": [
+      "layout",
+      "electrical"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/coh_rx.png"
+  },
+  {
+    "key": "lidar",
+    "title": "Optical phased array (LiDAR)",
+    "what": "Splitter tree \u2192 thermo-optic phase shifters \u2192 DBR antenna array, bundle-routed.",
+    "axes": [
+      "layout",
+      "routing",
+      "electrical"
+    ],
+    "validated_vs": "gdsfactory",
+    "img": "assets/reproductions/lidar.png"
+  }
+]

@@ -6,6 +6,7 @@ import { GoalChip, hasGoal, GoalControl, FolderGoalsSection, GoalsBoardClaim, Go
 import { FolderKbSection, KbSettingsClaim } from "@blackbelt-technology/pi-dashboard-kb-plugin";
 import { BuiltInRolesSettings } from "@blackbelt-technology/pi-dashboard-roles-plugin";
 import { SubagentsSettings, SubagentPopoutClaim } from "@blackbelt-technology/pi-dashboard-subagents-plugin";
+import { TwinGraphView, TwinGraphFolderSection } from "@blackbelt-technology/twin-graph-plugin";
 import { FlowsAnthropicBridgeSettings } from "@blackbelt-technology/pi-dashboard-flows-anthropic-bridge-plugin";
 import { DemoSettings, DemoToolRenderer } from "@blackbelt-technology/demo-plugin";
 
@@ -251,6 +252,30 @@ export const PLUGIN_REGISTRY: RegistryEntry[] = [
   },
   {
     manifest: {
+        "id": "twin-graph",
+        "displayName": "Graph Explorer",
+        "priority": 100,
+        "claims": [
+            {
+                "slot": "shell-overlay-route",
+                "component": "TwinGraphView",
+                "path": "/twin-graph",
+                "depth": 2
+            },
+            {
+                "slot": "sidebar-folder-section",
+                "component": "TwinGraphFolderSection"
+            }
+        ],
+        "client": "./src/client.tsx"
+    },
+    claims: [
+      { pluginId: "twin-graph", priority: 100, slot: "shell-overlay-route", path: "/twin-graph", depth: 2, Component: TwinGraphView },
+      { pluginId: "twin-graph", priority: 100, slot: "sidebar-folder-section", Component: TwinGraphFolderSection },
+    ],
+  },
+  {
+    manifest: {
         "id": "flows-anthropic-bridge",
         "displayName": "Anthropic Messages Bridge",
         "priority": 500,
@@ -297,4 +322,4 @@ export const PLUGIN_REGISTRY: RegistryEntry[] = [
   },
 ];
 
-export const PLUGIN_REGISTRY_HASH = "39504856fb3fb2a736be60fe4a965b6bc207fc28a21c9ce3e6daa334ad1b4d37";
+export const PLUGIN_REGISTRY_HASH = "e577ac19035b6a6f47dc8ffcfbf0c89985e5b0a59574223c823b6589f6293ca8";

@@ -1,0 +1,128 @@
+[
+  {
+    "key": "mzi",
+    "title": "mzi",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/mzi.png",
+    "wc": "WC reproduction",
+    "metrics": "2 ports \u00b7 bbox 91.1\u00d750.8 \u00b5m"
+  },
+  {
+    "key": "ring_single",
+    "title": "ring_single",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/ring_single.png",
+    "wc": "WC reproduction",
+    "metrics": "2 ports \u00b7 bbox 30.0\u00d721.8 \u00b5m"
+  },
+  {
+    "key": "ring_double",
+    "title": "ring_double",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/ring_double.png",
+    "wc": "WC reproduction",
+    "metrics": "4 ports \u00b7 bbox 26.0\u00d721.9 \u00b5m"
+  },
+  {
+    "key": "mmi1x2",
+    "title": "mmi1x2",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/mmi1x2.png",
+    "wc": "WC reproduction",
+    "metrics": "3 ports \u00b7 bbox 25.5\u00d72.5 \u00b5m"
+  },
+  {
+    "key": "mmi2x2",
+    "title": "mmi2x2",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/mmi2x2.png",
+    "wc": "WC reproduction",
+    "metrics": "4 ports \u00b7 bbox 25.5\u00d72.5 \u00b5m"
+  },
+  {
+    "key": "coupler",
+    "title": "coupler",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/coupler.png",
+    "wc": "WC reproduction",
+    "metrics": "4 ports \u00b7 bbox 40.0\u00d74.5 \u00b5m"
+  },
+  {
+    "key": "straight",
+    "title": "straight",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/straight.png",
+    "wc": "WC reproduction",
+    "metrics": "2 ports \u00b7 bbox 10.0\u00d70.5 \u00b5m"
+  },
+  {
+    "key": "bend_euler",
+    "title": "bend_euler",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/bend_euler.png",
+    "wc": "WC reproduction",
+    "metrics": "2 ports \u00b7 bbox 10.2\u00d710.2 \u00b5m"
+  },
+  {
+    "key": "spiral",
+    "title": "spiral",
+    "endpoint": "/component",
+    "sample": "gf.components / samples/20_components",
+    "img": "assets/reproductions/spiral.png",
+    "wc": "WC reproduction",
+    "metrics": "2 ports \u00b7 bbox 173.5\u00d759.5 \u00b5m"
+  },
+  {
+    "key": "route_bundle",
+    "title": "route_bundle (N\u00d7N)",
+    "endpoint": "/route_bundle",
+    "sample": "samples/33_route_bundle_nxn",
+    "img": "assets/reproductions/route_bundle.png",
+    "wc": "WC reproduction",
+    "metrics": "4 de-conflicted routes"
+  },
+  {
+    "key": "add_fiber_array",
+    "title": "fiber-array I/O",
+    "endpoint": "/add_fiber_array",
+    "sample": "samples/21_add_fiber_array",
+    "img": "assets/reproductions/add_fiber_array.png",
+    "wc": "WC-10",
+    "metrics": "4 ports \u00b7 4 grating couplers"
+  },
+  {
+    "key": "coh_tx",
+    "title": "coherent transmitter",
+    "endpoint": "/coh_tx",
+    "sample": "samples/coh_tx_single_pol",
+    "img": "assets/reproductions/coh_tx.png",
+    "wc": "WC-11",
+    "metrics": "26 ports \u00b7 24 instances"
+  },
+  {
+    "key": "coh_rx",
+    "title": "coherent receiver",
+    "endpoint": "/coh_rx",
+    "sample": "samples/coh_rx_single_pol",
+    "img": "assets/reproductions/coh_rx.png",
+    "wc": "WC-11",
+    "metrics": "20 ports \u00b7 25 instances"
+  },
+  {
+    "key": "lidar",
+    "title": "LiDAR phased array",
+    "endpoint": "/lidar",
+    "sample": "samples/30_lidar",
+    "img": "assets/reproductions/lidar.png",
+    "wc": "WC-12",
+    "metrics": "4 antennas \u00b7 4 routes"
+  }
+]

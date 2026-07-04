@@ -1,0 +1,478 @@
+{
+  "meta": {
+    "title": "Fleet capabilities",
+    "subtitle": "14 capabilities: CPU surrogates + a V&V/agentic spine + REAL gdsfactory & PhotonForge layout + femwell FEM modes + Tidy3D S-params + a foundry SOI DRC deck (build-on, not reinvent).",
+    "note": "Maturity /10 vs the best SOTA tool for each job (adversarial review, 2026-06-16). The analytic screens are fast pre-FDTD passes; gdsfactory-pdk-v1 / photonforge-pic-v1 wrap the genuine industry-standard frameworks (subset of their API). Not replacements for Lumerical/Tidy3D/Cadence."
+  },
+  "capabilities": [
+    {
+      "capability_id": "domainspec-validator-v1",
+      "wave": 1,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/validate"
+        }
+      ],
+      "summary": "FastAPI gatekeeper for DomainSpec manifests \u2014 the closed-vocabulary + schema gate every other capability's registration leans on. Wraps the in-repo SSOT design/graph/domain_spec.py (closed_vocabulary_violations + DomainSpec pydantic model); a no-drift test pins the vendored core ",
+      "maturity": 5,
+      "gap_severity": "moderate",
+      "gap": "SysML v2 / AAS / OPA-Rego offer standardized typed system models; this is a bespoke flat record."
+    },
+    {
+      "capability_id": "ring-addrop-surrogate-v1",
+      "wave": 1,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/screen"
+        }
+      ],
+      "summary": "FastAPI add-drop ring analytic surrogate (Bogaerts et al., Laser Photon. Rev. 6, 47 (2012), Eqs. 4-5; symmetric couplers, constant n_eff). POST /screen params -> through/drop metrics (resonance, loaded Q from FWHM, FSR, drop ER) + SYS-RING-001..004 verdict. Sub-millisecond, CPU, ",
+      "maturity": 3,
+      "gap_severity": "major",
+      "gap": "Analytic Bogaerts ring; now n_g-corrected (FSR physical). Not INTERCONNECT/Caphe (no foundry models, MC, gradients)."
+    },
+    {
+      "capability_id": "sax-circuit-v1",
+      "wave": 1,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/sweep"
+        },
+        {
+          "method": "POST",
+          "path": "/touchstone"
+        },
+        {
+          "method": "POST",
+          "path": "/fit"
+        }
+      ],
+      "summary": "Circuit-level (CMT) S-parameter screen of a side-coupled notch filter. POST /sweep runs the through-transmission CMT model t(\u03bb) on an ADAPTIVE wavelength grid (coarse background + dense \u00b1n_fwhm\u00b7FWHM sub-grid around \u03bb0) so the swept |S21|\u00b2 minimum reaches the true high-Q notch flo",
+      "maturity": 3,
+      "gap_severity": "fundamental",
+      "gap": "Single-pole CMT notch + Touchstone export; not a netlist circuit solver (Qi/Qc are inputs, no dispersion/MC/autodiff)."
+    },
+    {
+      "capability_id": "tmm-cavity-v1",
+      "wave": 1,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/screen"
+        },
+        {
+          "method": "POST",
+          "path": "/fit"
+        }
+      ],
+      "summary": "FastAPI 1D photonic-crystal Transfer-Matrix-Method cavity SCREEN + spectral notch FIT. POST /screen runs the tapered-nanobeam TMM (quadratic hole-radius taper, Brent root-finding for resonance + FWHM/Q, mirror-count select) -> design_parameters + resonance/loaded_Q/FWHM/IL/bandga",
+      "maturity": 3,
+      "gap_severity": "fundamental",
+      "gap": "1D TMM SCREEN (no radiation Q / mode volume); a cheap pre-FDTD pass, not Lumerical/Tidy3D."
+    },
+    {
+      "capability_id": "phc-spec-verify-v1",
+      "wave": 1,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/verify"
+        }
+      ],
+      "summary": "FastAPI generalization of the in-repo design/verify.py \u2014 the executable-spec verdict engine. Wraps the pure SSOT bits (_check closed operator set within/>=/<=/==, and the CMT notch_metrics loaded-Q/extinction/insertion-loss); a no-drift test pins this core to design/verify.py's o",
+      "maturity": 5,
+      "gap_severity": "moderate",
+      "gap": "Executable spec verdict; strong honest boundary. Missing the 'U' (uncertainty) + a formal traceability rollup."
+    },
+    {
+      "capability_id": "klayout-render-v1",
+      "wave": 2,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/parse"
+        },
+        {
+          "method": "POST",
+          "path": "/render"
+        }
+      ],
+      "summary": "Headless KLayout (0.30.9) GDS parse + off-screen raster render \u2014 KLayout's own database + LayoutView engine, no hand-drawn geometry. POST /parse a base64 GDS -> {cells, top_cell, layers, bbox}; POST /render a base64 GDS (+width/height) -> {png_base64} produced by KLayout's save_i",
+      "maturity": 2,
+      "gap_severity": "major",
+      "gap": "Read-only GDS parse + render; not generate/DRC/LVS/write like full KLayout/gdsfactory."
+    },
+    {
+      "capability_id": "gdsfactory-pdk-v1",
+      "wave": 2,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/components"
+        },
+        {
+          "method": "POST",
+          "path": "/component"
+        },
+        {
+          "method": "POST",
+          "path": "/netlist"
+        },
+        {
+          "method": "POST",
+          "path": "/drc"
+        },
+        {
+          "method": "POST",
+          "path": "/route"
+        },
+        {
+          "method": "POST",
+          "path": "/route_bundle"
+        },
+        {
+          "method": "POST",
+          "path": "/sparams"
+        },
+        {
+          "method": "POST",
+          "path": "/eme"
+        },
+        {
+          "method": "POST",
+          "path": "/lvs"
+        },
+        {
+          "method": "POST",
+          "path": "/oasis"
+        },
+        {
+          "method": "POST",
+          "path": "/from_yaml"
+        },
+        {
+          "method": "POST",
+          "path": "/add_fiber_array"
+        },
+        {
+          "method": "POST",
+          "path": "/coh_tx"
+        },
+        {
+          "method": "POST",
+          "path": "/coh_rx"
+        },
+        {
+          "method": "POST",
+          "path": "/lidar"
+        },
+        {
+          "method": "POST",
+          "path": "/verify"
+        },
+        {
+          "method": "POST",
+          "path": "/route_ports_to_side"
+        },
+        {
+          "method": "POST",
+          "path": "/add_fiber_single"
+        },
+        {
+          "method": "POST",
+          "path": "/add_pads"
+        },
+        {
+          "method": "POST",
+          "path": "/circuit_sparams"
+        },
+        {
+          "method": "POST",
+          "path": "/optimize"
+        },
+        {
+          "method": "POST",
+          "path": "/route_from_yaml"
+        },
+        {
+          "method": "POST",
+          "path": "/device_lvs"
+        }
+      ],
+      "summary": "Industry-standard layout via the REAL gdsfactory (9.x): enumerate the PDK component library (~275 cells), build any parametric PCell to GDS, extract its netlist by port overlap (get_netlist), run a KLayout min-width/min-space DRC, single + bundle (river) auto-routing, SAX circuit",
+      "maturity": 8,
+      "gap_severity": "moderate",
+      "gap": "REAL gdsfactory 9.x \u2014 the open-source layout SOTA \u2014 broadly exposed: PDK library (~275 cells), build\u2192GDS, get_netlist, KLayout DRC, route_single/route_bundle, SAX S-params, meow EME, LVS, OASIS, from_yaml, plus case-study endpoints (fiber-array I/O, coherent tx/rx, LiDAR phased array, build+DRC verify). PROVABLY reproduces canonical gdsfactory examples (22 reproduction tests vs gdsfactory-direct ground truth). Remaining: foundry-PDK circuit + geometry-hash S-param caching; commercial signoff (Calibre)."
+    },
+    {
+      "capability_id": "photonforge-pic-v1",
+      "wave": 2,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/technology"
+        },
+        {
+          "method": "POST",
+          "path": "/waveguide"
+        },
+        {
+          "method": "POST",
+          "path": "/circuit"
+        },
+        {
+          "method": "POST",
+          "path": "/smatrix"
+        },
+        {
+          "method": "POST",
+          "path": "/pdk"
+        },
+        {
+          "method": "POST",
+          "path": "/fdtd"
+        }
+      ],
+      "summary": "Real PhotonForge (Luminescent, v1.4.x) PIC operations: active Technology introspection + its port specs (Strip/Rib/CPW), a parametric waveguide Component with first-class typed ports \u2192 GDS, a multi-component CIRCUIT (Component.add_reference chains two waveguide leaves, ports prom",
+      "maturity": 5,
+      "gap_severity": "major",
+      "gap": "REAL Luminescent PhotonForge: Technology+typed ports, waveguide\u2192GDS, frequency-domain S-matrix, multi-reference CIRCUIT (add_reference + CircuitModel), PDK descriptor + custom-Technology load, and a Tidy3D FDTD sim BUILT from the layout. HONEST boundaries: full-wave FDTD run needs Tidy3D cloud creds; a licensed foundry PDK needs foundry creds (custom tech only)."
+    },
+    {
+      "capability_id": "femwell-mode-v1",
+      "wave": 4,
+      "provider": "fleet-host",
+      "status": "available",
+      "health_status": "verified",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/mode"
+        }
+      ],
+      "summary": "FEM waveguide mode solving (femwell): rectangular SOI-style cross-section \u2192 effective index, TE fraction, mesh size. The EM-from-cross-section axis the SOTA audit scored a gap. A faithful parametric wrap of the repo's verified SSOT (design/femwell/gen_mode_femwell.py); a no-drift",
+      "maturity": 6,
+      "gap_severity": "moderate",
+      "gap": "REAL femwell FEM waveguide mode solve (n_eff/TE-fraction). DEPLOYED + LIVE on fleet host porygon:8102 (fleet-dashboard #14569): live POST /mode reproduces the SSOT no-drift (n_eff 2.828941 vs 2.828943). CPU FEM (gmsh in a ProcessPoolExecutor). vs Lumerical MODE / full dispersion sweeps."
+    },
+    {
+      "capability_id": "tidy3d-sparams-v1",
+      "wave": 4,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "partial",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/mode_sparams"
+        },
+        {
+          "method": "POST",
+          "path": "/fdtd_sparams"
+        },
+        {
+          "method": "POST",
+          "path": "/fdtd_component_modeler"
+        },
+        {
+          "method": "POST",
+          "path": "/mode_dispersion"
+        }
+      ],
+      "summary": "S-parameters from a gdsfactory layout via Tidy3D. /mode_sparams runs the LOCAL Tidy3D ModeSolver (no credentials) to get the TE0 n_eff of a strip cross-section and returns the single-mode propagation S-matrix S21 = exp(-i\u00b7\u03b2\u00b7L), S11 \u2248 0 \u2014 locally verified against the in-repo SSOT ",
+      "maturity": 5,
+      "gap_severity": "moderate",
+      "gap": "S-params from layout via Tidy3D: /mode_sparams is LOCALLY VERIFIED (real ModeSolver \u2192 2-port S-matrix, no-drift n_eff=2.854 @ 700\u00d7220 SOI). /fdtd_sparams (full-wave multiport) is an HONEST BOUNDARY \u2014 needs TIDY3D_API_KEY + cloud compute, returns 501 (never fabricates). vs full Lumerical/Tidy3D FDTD S-param extraction."
+    },
+    {
+      "capability_id": "foundry-drc-v1",
+      "wave": 2,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/deck"
+        },
+        {
+          "method": "POST",
+          "path": "/drc"
+        }
+      ],
+      "summary": "Foundry-style 220 nm SOI sign-off: a representative DUV DRC deck (min_width, min_space, min_area, min_notch via the KLayout Region API) plus a 700x220 nm SOI PDK / LayerStack descriptor (named layers, vertical stack, 700 nm strip cross-section). EXTENDS the in-repo single-rule SS",
+      "maturity": 5,
+      "gap_severity": "moderate",
+      "gap": "Foundry-style 220nm SOI sign-off: a real multi-rule KLayout DRC deck (min_width/space/area/notch) + a LayerStack/cross-section PDK descriptor; min_width/space no-drift vs design/gds/drc.py. Rule values are representative public-class (NOT an NDA foundry deck), and there's no LVS/device-extraction yet \u2014 vs Calibre / KLayout LVS signoff."
+    },
+    {
+      "capability_id": "vvuq-claim-verification-v1",
+      "wave": 3,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/pin"
+        },
+        {
+          "method": "POST",
+          "path": "/claim"
+        },
+        {
+          "method": "POST",
+          "path": "/verify"
+        }
+      ],
+      "summary": "Turn a simulation result into a SHA256-pinned, gate-guarded VVUQ claim \u2014 the honest measured-vs-computed boundary as a fleet capability. Wraps the in-repo SSOT design/vvuq/{claims.py,client.py,submit_measurement.py}; a no-drift test pins the refusal logic to submit_measurement.bu",
+      "maturity": 6,
+      "gap_severity": "moderate",
+      "gap": "SHA256-pin + honest-boundary gate (refuses unhealthy runs) \u2014 ahead of most surrogate pipelines; integrity-only (not signed/SLSA)."
+    },
+    {
+      "capability_id": "neo4j-fleet-discovery-v1",
+      "wave": 3,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/resolve"
+        },
+        {
+          "method": "POST",
+          "path": "/build-url"
+        }
+      ],
+      "summary": "Resolve-don't-hardcode fleet service discovery, exposed as HTTP \u2014 the routing/auth seam every domain's containerServices reach real compute through. POST /resolve {capability_id} -> a ServiceSpec: tries the live neo4j-fleet registry (best-effort, via ~/.secrets FLEET_NEO4J_FLEET_",
+      "maturity": 4,
+      "gap_severity": "major",
+      "gap": "Registry-lookup + URL-builder; not Consul/Envoy (one key, one proxy SPOF, no failover/mTLS)."
+    },
+    {
+      "capability_id": "openmdao-optimization-v1",
+      "wave": 3,
+      "provider": "fleet-host-cpu",
+      "status": "building",
+      "health_status": "tested",
+      "auth": "X-API-Key",
+      "secret": "VVUQ_API_KEY",
+      "public_endpoints": [
+        "/health"
+      ],
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/optimize"
+        }
+      ],
+      "summary": "Real OpenMDAO (3.42.0) MDO optimization \u2014 om.Problem + om.ExecComp + om.ScipyOptimizeDriver (SLSQP/COBYLA). POST /optimize a spec {design_vars, objective, constraints, optimizer} -> the converged design. LOAD-BEARING SECURITY GATE: every objective/constraint expression is run thr",
+      "maturity": 3,
+      "gap_severity": "major",
+      "gap": "Constrained SLSQP + a real ExecComp security allowlist (ahead of stock OpenMDAO); NOT MDO and no adjoint/inverse design."
+    }
+  ],
+  "vv_chain": {
+    "title": "verified_design V&V chain",
+    "steps": [
+      "measure",
+      "phc-spec-verify-v1 /verify (executable spec verdict)",
+      "vvuq-claim-verification-v1 /claim (SHA256 pin + honest-boundary gate)"
+    ],
+    "note": "An unhealthy run is REFUSED, not stamped. Live: 11/13 pass (SYS-002/003 known_noncompliance), provenance-pinned."
+  }
+}

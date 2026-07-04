@@ -1,0 +1,4388 @@
+{
+  "meta": {
+    "title": "PhC Nanobeam Filter",
+    "subtitle": "Photonic Crystal Nanobeam Cavity \u2014 Narrow-Band Filter at 1300 nm",
+    "generated": "2026-07-03 05:26 UTC",
+    "reference_point": {
+      "Q": 21907,
+      "V_norm": 2.77,
+      "lambda_nm": 1302.94
+    },
+    "schematic_mermaid": "flowchart LR\n  opt_in([\"opt_in \u00b7 optical in\"])\n  opt_through([\"opt_through \u00b7 optical out\"])\n  subgraph SYS[\"PhC Nanobeam Filter\"]\n    bus_waveguide[\"bus-waveguide\"]\n    nanobeam_cavity[\"nanobeam-cavity\"]\n  end\n  opt_in --> bus_waveguide\n  bus_waveguide --> opt_through\n  bus_waveguide -- \"evanescent \u00b7 FDTD-measured\" --> nanobeam_cavity",
+    "netlist": {
+      "instances": {
+        "bus-waveguide": {
+          "component": "waveguide"
+        },
+        "nanobeam-cavity": {
+          "component": "phc_nanobeam_cavity"
+        }
+      },
+      "nets": [
+        {
+          "p1": "bus-waveguide,evanescent",
+          "p2": "nanobeam-cavity,coupling",
+          "name": "evanescent_coupling",
+          "settings": {
+            "domain": "optical",
+            "coupling_type": "evanescent"
+          }
+        }
+      ],
+      "ports": {
+        "opt_in": "bus-waveguide,in",
+        "opt_through": "bus-waveguide,out"
+      },
+      "port_meta": {
+        "opt_in": {
+          "direction": "in",
+          "domain": "optical",
+          "port_type": "optical",
+          "wavelength_um": 1.3
+        },
+        "opt_through": {
+          "direction": "out",
+          "domain": "optical",
+          "port_type": "optical",
+          "wavelength_um": 1.3
+        }
+      }
+    }
+  },
+  "summary": [
+    {
+      "label": "requirements",
+      "value": "11/13",
+      "status": "fail"
+    },
+    {
+      "label": "spec tests",
+      "value": "18/20",
+      "status": "fail"
+    },
+    {
+      "label": "full suite",
+      "value": "440/446",
+      "status": "pass"
+    },
+    {
+      "label": "VVUQ",
+      "value": "1/3",
+      "status": "pending"
+    },
+    {
+      "label": "3D FDTD",
+      "value": "verified",
+      "status": "pass"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "SYS",
+        "label": "phc-nanobeam-filter",
+        "type": "system",
+        "status": null,
+        "props": [
+          [
+            "id",
+            "SYS-PHCNB-FILTER"
+          ],
+          [
+            "platform",
+            "220 nm SOI, SiO\u2082 clad"
+          ],
+          [
+            "wavelength",
+            "1300 nm"
+          ],
+          [
+            "polarization",
+            "TE"
+          ],
+          [
+            "temperature",
+            "25 \u00b0C"
+          ]
+        ],
+        "image": null,
+        "note": "",
+        "scene": {
+          "focus": "SYS",
+          "layers": true,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": true,
+          "glb": "assets/nanobeam.glb",
+          "label": "System \u2014 SOI stack + EM field (xy)",
+          "meshMap": {
+            "geometry_0": "bus-waveguide",
+            "geometry_1": "nanobeam-cavity"
+          }
+        }
+      },
+      {
+        "id": "nanobeam-cavity",
+        "label": "nanobeam-cavity",
+        "type": "subsystem",
+        "status": null,
+        "props": [
+          [
+            "lattice a",
+            "275.8 nm"
+          ],
+          [
+            "mirror r",
+            "82.7 nm"
+          ],
+          [
+            "defect r",
+            "71.7 nm"
+          ],
+          [
+            "taper",
+            "8/side"
+          ],
+          [
+            "mirror holes",
+            "24/side"
+          ]
+        ],
+        "image": "assets/geometry.png",
+        "note": "",
+        "scene": {
+          "focus": "nanobeam-cavity",
+          "layers": true,
+          "field": "assets/field_xz.png",
+          "highlightCoupler": false,
+          "color": "#3a7bc8",
+          "label": "Nanobeam cavity \u2014 FDTD |E| (xz)"
+        }
+      },
+      {
+        "id": "bus-waveguide",
+        "label": "bus-waveguide",
+        "type": "subsystem",
+        "status": null,
+        "props": [
+          [
+            "width",
+            "700 nm"
+          ],
+          [
+            "thickness",
+            "220 nm"
+          ],
+          [
+            "n_eff",
+            "2.853"
+          ],
+          [
+            "coupling",
+            "evanescent"
+          ]
+        ],
+        "image": null,
+        "note": "",
+        "scene": {
+          "focus": "bus-waveguide",
+          "layers": false,
+          "field": null,
+          "highlightCoupler": true,
+          "color": "#4a90d9",
+          "label": "Bus waveguide + evanescent coupler"
+        }
+      },
+      {
+        "id": "SYS-001",
+        "label": "SYS-001",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Resonance wavelength"
+          ],
+          [
+            "metric",
+            "resonance_wavelength_nm"
+          ],
+          [
+            "target",
+            "within [1295, 1305]"
+          ],
+          [
+            "measured",
+            "1301"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/transmission.png",
+        "note": ""
+      },
+      {
+        "id": "SYS-002",
+        "label": "SYS-002",
+        "type": "requirement",
+        "status": "fail",
+        "props": [
+          [
+            "title",
+            "Quality factor"
+          ],
+          [
+            "metric",
+            "quality_factor"
+          ],
+          [
+            "target",
+            ">= 10000"
+          ],
+          [
+            "measured",
+            "7360"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/notch.png",
+        "note": ""
+      },
+      {
+        "id": "SYS-003",
+        "label": "SYS-003",
+        "type": "requirement",
+        "status": "fail",
+        "props": [
+          [
+            "title",
+            "Extinction ratio"
+          ],
+          [
+            "metric",
+            "extinction_ratio_dB"
+          ],
+          [
+            "target",
+            ">= 20"
+          ],
+          [
+            "measured",
+            "0.03"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/notch.png",
+        "note": ""
+      },
+      {
+        "id": "SYS-004",
+        "label": "SYS-004",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Insertion loss"
+          ],
+          [
+            "metric",
+            "insertion_loss_dB"
+          ],
+          [
+            "target",
+            "<= 3"
+          ],
+          [
+            "measured",
+            "0"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/notch.png",
+        "note": ""
+      },
+      {
+        "id": "SYS-005",
+        "label": "SYS-005",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Free spectral range"
+          ],
+          [
+            "metric",
+            "fsr_nm"
+          ],
+          [
+            "target",
+            ">= 100"
+          ],
+          [
+            "measured",
+            "209.3"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/bands.png",
+        "note": ""
+      },
+      {
+        "id": "SYS-006",
+        "label": "SYS-006",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Operating polarization"
+          ],
+          [
+            "metric",
+            "polarization"
+          ],
+          [
+            "target",
+            "== TE"
+          ],
+          [
+            "measured",
+            "TE"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": null,
+        "note": ""
+      },
+      {
+        "id": "SYS-007",
+        "label": "SYS-007",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Thermal stability \u2014 resonance shift per kelvin"
+          ],
+          [
+            "metric",
+            "resonance_shift_per_K_pm"
+          ],
+          [
+            "target",
+            "<= 80"
+          ],
+          [
+            "measured",
+            "59.49"
+          ],
+          [
+            "method",
+            "femwell 2D FEM"
+          ]
+        ],
+        "image": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-PHCNB-001-R01",
+        "label": "COMP-PHCNB-001-R01",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Cavity resonance wavelength"
+          ],
+          [
+            "metric",
+            "resonance_wavelength_nm"
+          ],
+          [
+            "target",
+            "within [1295, 1305]"
+          ],
+          [
+            "measured",
+            "1301"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/transmission.png",
+        "note": ""
+      },
+      {
+        "id": "COMP-PHCNB-001-R02",
+        "label": "COMP-PHCNB-001-R02",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Intrinsic quality factor"
+          ],
+          [
+            "metric",
+            "intrinsic_quality_factor"
+          ],
+          [
+            "target",
+            ">= 20000"
+          ],
+          [
+            "measured",
+            "2.191e+04"
+          ],
+          [
+            "method",
+            "3D FDTD (Engaging)"
+          ]
+        ],
+        "image": "assets/envelope.png",
+        "note": ""
+      },
+      {
+        "id": "COMP-PHCNB-001-R03",
+        "label": "COMP-PHCNB-001-R03",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Mode volume"
+          ],
+          [
+            "metric",
+            "mode_volume_cubic_lambda"
+          ],
+          [
+            "target",
+            "<= 3.0"
+          ],
+          [
+            "measured",
+            "2.77"
+          ],
+          [
+            "method",
+            "3D FDTD (Engaging)"
+          ]
+        ],
+        "image": "assets/envelope.png",
+        "note": ""
+      },
+      {
+        "id": "COMP-PHCNB-001-R04",
+        "label": "COMP-PHCNB-001-R04",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Photonic bandgap width"
+          ],
+          [
+            "metric",
+            "bandgap_width_nm"
+          ],
+          [
+            "target",
+            ">= 100"
+          ],
+          [
+            "measured",
+            "209.3"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": "assets/bands.png",
+        "note": ""
+      },
+      {
+        "id": "COMP-BUSWG-001-R01",
+        "label": "COMP-BUSWG-001-R01",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Single-mode operation at 1300 nm"
+          ],
+          [
+            "metric",
+            "num_guided_modes_TE"
+          ],
+          [
+            "target",
+            ">= 1"
+          ],
+          [
+            "measured",
+            "2"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": null,
+        "note": ""
+      },
+      {
+        "id": "COMP-BUSWG-001-R02",
+        "label": "COMP-BUSWG-001-R02",
+        "type": "requirement",
+        "status": "pass",
+        "props": [
+          [
+            "title",
+            "Effective index"
+          ],
+          [
+            "metric",
+            "n_eff"
+          ],
+          [
+            "target",
+            ">= 2.0"
+          ],
+          [
+            "measured",
+            "2.853"
+          ],
+          [
+            "method",
+            "1D TMM / CMT"
+          ]
+        ],
+        "image": null,
+        "note": ""
+      },
+      {
+        "id": "tmm-1d",
+        "label": "1D TMM + CMT",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "tool",
+            "transfer-matrix + coupled-mode theory"
+          ],
+          [
+            "file",
+            "05_nanobeam_design.py"
+          ],
+          [
+            "resonance",
+            "1300.07 nm"
+          ],
+          [
+            "bandgap",
+            "209 nm"
+          ]
+        ],
+        "image": null,
+        "note": "Fast screening; verifies in-plane & coupling requirements."
+      },
+      {
+        "id": "fdtd-3d",
+        "label": "3D FDTD \u00b7 Engaging",
+        "type": "model_run",
+        "status": "fail",
+        "props": [
+          [
+            "tool",
+            "Tidy3D FDTD (flow360 on-prem)"
+          ],
+          [
+            "cluster",
+            "MIT Engaging"
+          ],
+          [
+            "partition",
+            "mit_normal_gpu L40S"
+          ],
+          [
+            "container",
+            "tidy3d-v2.9.1.sif"
+          ],
+          [
+            "job",
+            "14943929"
+          ],
+          [
+            "intrinsic Q",
+            "21907 (target \u2265 50000)"
+          ],
+          [
+            "resonance",
+            "1302.94 nm"
+          ],
+          [
+            "mode volume",
+            "2.77 (\u03bb/n)\u00b3"
+          ]
+        ],
+        "image": null,
+        "note": "Full-wave verification of radiation-limited intrinsic Q and mode volume.",
+        "scene": {
+          "focus": "nanobeam-cavity",
+          "layers": true,
+          "field": "assets/field_xz.png",
+          "highlightCoupler": false,
+          "label": "3D FDTD \u2014 intrinsic Q (FDTD |E|, xz)"
+        }
+      },
+      {
+        "id": "art-geom",
+        "label": "geometry",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/geometry.png",
+        "note": "To-scale top view of the tapered air-hole array \u2014 a quadratic taper from the defect centre out to the Bragg mirrors, drawn inside the 700\u00d7220 nm SOI waveguide outline."
+      },
+      {
+        "id": "art-trans",
+        "label": "transmission",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/transmission.png",
+        "note": "1D TMM transmission spectrum: the shaded mirror bandgap with the cavity resonance dip at \u03bb\u2080 sitting inside it \u2014 the narrow-band filter response."
+      },
+      {
+        "id": "art-band",
+        "label": "band structure",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/bands.png",
+        "note": "Bloch band diagram of the mirror unit cell \u2014 the photonic bandgap (shaded) that confines the cavity mode, plotted against the wavevector K\u00b7a/\u03c0."
+      },
+      {
+        "id": "art-mode",
+        "label": "mode profile",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/envelope.png",
+        "note": "Per-cell energy envelope of the localized cavity mode \u2014 defect-centred, decaying exponentially into the mirrors; its width sets the effective mode length."
+      },
+      {
+        "id": "art-notch",
+        "label": "notch response",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/notch.png",
+        "note": "Coupled-mode-theory through-port notch \u2014 the side-coupled cavity's Lorentzian dip at resonance, set by the loaded Q and the bus\u2013cavity coupling rate."
+      },
+      {
+        "id": "art-ds",
+        "label": "design space",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "figure"
+          ]
+        ],
+        "image": "assets/designspace.png",
+        "note": "Design-space sweep \u2014 in-plane Q vs mirror-hole count and localization length vs defect r/a \u2014 used to select the mirror and taper hole counts."
+      },
+      {
+        "id": "art-3d",
+        "label": "3D dielectric index",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "structure"
+          ],
+          [
+            "n_Si",
+            "3.48"
+          ]
+        ],
+        "image": "assets/dielectric3d.png",
+        "note": "To-scale Si slab + tapered air-hole array from design parameters.",
+        "scene": {
+          "focus": "SYS",
+          "layers": true,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": true,
+          "label": "3D export \u2014 SOI stack + EM field"
+        }
+      },
+      {
+        "id": "art-gds",
+        "label": "GDS layout",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "pdk",
+            "gdsfactory generic"
+          ],
+          [
+            "layer",
+            "WG (1,0)"
+          ],
+          [
+            "file",
+            "design/gds/nanobeam.gds"
+          ],
+          [
+            "render",
+            "KLayout LayoutView (real pixels)"
+          ]
+        ],
+        "image": "assets/klayout_render.png",
+        "note": "Mask layout \u2014 side-coupled nanobeam + bus, generic PDK. Rendered by KLayout's own engine.",
+        "scene": {
+          "focus": "SYS",
+          "layers": false,
+          "field": null,
+          "highlightCoupler": false,
+          "label": "GDS layout (gdsfactory)"
+        }
+      },
+      {
+        "id": "art-scene",
+        "label": "3D scene (gdsfactory)",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "interactive 3D"
+          ],
+          [
+            "mesh",
+            "gdsfactory to_3d"
+          ],
+          [
+            "glb",
+            "assets/nanobeam.glb"
+          ]
+        ],
+        "image": "assets/scene3d_preview.png",
+        "note": "Interactive three.js view of the gdsfactory to_3d device; click parts to select twin nodes.",
+        "scene": {
+          "focus": "SYS",
+          "layers": true,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": false,
+          "glb": "assets/nanobeam.glb",
+          "label": "Scene asset \u2014 full device"
+        }
+      },
+      {
+        "id": "art-field",
+        "label": "FDTD field slices",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "|E|\u00b2 @ resonance"
+          ],
+          [
+            "wavelength",
+            "1302.94 nm"
+          ],
+          [
+            "views",
+            "xy top + xz side"
+          ],
+          [
+            "source",
+            "3D FDTD (Engaging job 15009158)"
+          ]
+        ],
+        "image": "assets/field_xy.png",
+        "note": "Resonant |E|\u00b2 of the cavity mode: localized defect with per-period Bloch lobes decaying into the mirrors. Top view (xy, z=0) shown; side view (xz, y=0) in gallery."
+      },
+      {
+        "id": "femwell-mode",
+        "label": "femwell mode solve",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "tool",
+            "femwell FEM"
+          ],
+          [
+            "n_eff",
+            "2.8289"
+          ],
+          [
+            "\u03bb",
+            "1300 nm"
+          ],
+          [
+            "\u0394 vs tidy3d",
+            "-0.0241"
+          ],
+          [
+            "tidy3d ref",
+            "2.853"
+          ]
+        ],
+        "image": null,
+        "note": "Independent FEM waveguide mode solve (cross-checks tidy3d n_eff=2.853).",
+        "scene": {
+          "focus": "bus-waveguide",
+          "layers": true,
+          "field": "assets/field_xz.png",
+          "highlightCoupler": false,
+          "label": "FEMwell mode solve \u2014 TE0"
+        }
+      },
+      {
+        "id": "art-mode-femwell",
+        "label": "TE0 mode profile",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "solver",
+            "femwell"
+          ],
+          [
+            "n_eff",
+            "2.8289"
+          ],
+          [
+            "cross-section",
+            "700\u00d7220 nm SOI"
+          ]
+        ],
+        "image": "assets/mode_femwell.png",
+        "note": ""
+      },
+      {
+        "id": "femwell-thermal",
+        "label": "femwell thermo-optic",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "tool",
+            "femwell 2D FEM"
+          ],
+          [
+            "d\u03bb/dT",
+            "59.5 pm/K"
+          ],
+          [
+            "\u0393_Si",
+            "0.920"
+          ],
+          [
+            "n_g",
+            "3.778"
+          ],
+          [
+            "\u03bb",
+            "1300 nm"
+          ]
+        ],
+        "image": null,
+        "note": "Thermo-optic resonance shift via the energy-confinement overlap (d\u03bb/dT = (\u03bb/n_g)\u00b7\u03a3 \u0393_i dn_i/dT); device params from device_params() SSOT."
+      },
+      {
+        "id": "art-thermal",
+        "label": "thermal stability",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "kind",
+            "\u0393 heat-map"
+          ],
+          [
+            "d\u03bb/dT",
+            "59.5 pm/K"
+          ]
+        ],
+        "image": "assets/thermal_femwell.png",
+        "note": "TE0 |E|\u00b2 with Si/SiO\u2082 confinement factors driving the thermo-optic shift."
+      },
+      {
+        "id": "law-thermal-shift",
+        "label": "thermo-optic law \u03b4\u03bb(\u0394T) \u2014 symbolic",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "law",
+            "thermal_shift_pm = dlam_dT_pm_per_K*dT"
+          ],
+          [
+            "d\u03bb/dT",
+            "59.4872 pm/K"
+          ],
+          [
+            "provenance",
+            "femwell 2D FEM thermo-optic overlap integral (SYS-007) \u2014 design/femwell/thermal_femwell.json dlambda_dT_pm_per_K"
+          ],
+          [
+            "catalog",
+            "phc-nanobeam"
+          ],
+          [
+            "solver",
+            "lazy sympy via physics_store (:MathObject KG, offline mirror)"
+          ]
+        ],
+        "image": null,
+        "note": "Symbolic solver tier: evaluate the measured thermo-optic law live (\u25b6 runs the real /demo/symbolic sympy evaluation and sweeps \u0394T).",
+        "op": {
+          "service": "gf",
+          "route": "symbolic",
+          "action": "Evaluate (symbolic)",
+          "label": "\u03b4\u03bb thermal shift",
+          "unit": "pm",
+          "params": [
+            {
+              "name": "value",
+              "label": "\u0394T (K)",
+              "default": 1,
+              "min": 0,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "name": "lo",
+              "label": "sweep min (K)",
+              "default": 0,
+              "min": 0,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "name": "hi",
+              "label": "sweep max (K)",
+              "default": 50,
+              "min": 1,
+              "max": 200,
+              "step": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "law-resonance-detune",
+        "label": "resonance-detuning law \u03bb(\u0394T) \u2014 symbolic",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "law",
+            "resonance_at_temp_nm = lam0_nm + dlam_dT_pm_per_K*dT_K/1000"
+          ],
+          [
+            "\u03bb\u2080",
+            "1301.37 nm"
+          ],
+          [
+            "provenance",
+            "measured resonance lam0 (ring-down job 15537192) detuned by the measured thermo-optic dlambda/dT (femwell SYS-007) \u2014 both cited above"
+          ],
+          [
+            "catalog",
+            "phc-nanobeam"
+          ],
+          [
+            "solver",
+            "lazy sympy via physics_store (:MathObject KG, offline mirror)"
+          ]
+        ],
+        "image": null,
+        "note": "Symbolic solver tier: evaluate the measured resonance detuned by the measured thermo-optic d\u03bb/dT live (\u25b6 runs /demo/symbolic and sweeps \u0394T).",
+        "op": {
+          "service": "gf",
+          "route": "symbolic",
+          "action": "Evaluate (symbolic)",
+          "label": "\u03bb resonance vs \u0394T",
+          "unit": "nm",
+          "fixed": {
+            "fn": "resonance_at_temp_nm",
+            "param": "dT_K"
+          },
+          "params": [
+            {
+              "name": "value",
+              "label": "\u0394T (K)",
+              "default": 1,
+              "min": 0,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "name": "lo",
+              "label": "sweep min (K)",
+              "default": 0,
+              "min": 0,
+              "max": 50,
+              "step": 1
+            },
+            {
+              "name": "hi",
+              "label": "sweep max (K)",
+              "default": 50,
+              "min": 1,
+              "max": 200,
+              "step": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "sax-circuit",
+        "label": "sax circuit",
+        "type": "model_run",
+        "status": "pass",
+        "props": [
+          [
+            "tool",
+            "sax"
+          ],
+          [
+            "model",
+            "side-coupled cavity (CMT)"
+          ],
+          [
+            "extinction",
+            "-5.62 dB"
+          ],
+          [
+            "\u03bb_res",
+            "1302.94 nm"
+          ]
+        ],
+        "image": null,
+        "note": "Circuit-level S-parameters of the notch (cross-checks the CMT extinction).",
+        "scene": {
+          "focus": "SYS",
+          "layers": false,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": true,
+          "label": "SAX circuit model \u2014 bus+cavity system"
+        }
+      },
+      {
+        "id": "art-sparams",
+        "label": "S-parameters (S21)",
+        "type": "artifact",
+        "status": null,
+        "props": [
+          [
+            "solver",
+            "sax"
+          ],
+          [
+            "resonance",
+            "1302.94 nm"
+          ],
+          [
+            "extinction",
+            "-5.62 dB"
+          ]
+        ],
+        "image": "assets/sparams_sax.png",
+        "note": ""
+      },
+      {
+        "id": "param:a",
+        "label": "lattice a",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "275.8"
+          ],
+          [
+            "kind",
+            "design / material parameter"
+          ],
+          [
+            "\u2202(resonance \u03bb)/\u2202p",
+            "6"
+          ],
+          [
+            "\u2202(bandgap)/\u2202p",
+            "0.825"
+          ],
+          [
+            "\u2202(in-plane Q)/\u2202p",
+            "2.15e+03"
+          ],
+          [
+            "\u2202(mode volume)/\u2202p",
+            "0.0109"
+          ]
+        ],
+        "image": null,
+        "note": "Sensitivity-ranked design driver (1D model)."
+      },
+      {
+        "id": "param:r_mirror",
+        "label": "mirror radius",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "82.75"
+          ],
+          [
+            "kind",
+            "design / material parameter"
+          ],
+          [
+            "\u2202(resonance \u03bb)/\u2202p",
+            "-16.8"
+          ],
+          [
+            "\u2202(bandgap)/\u2202p",
+            "0"
+          ],
+          [
+            "\u2202(in-plane Q)/\u2202p",
+            "-4.83e+04"
+          ],
+          [
+            "\u2202(mode volume)/\u2202p",
+            "3.58"
+          ]
+        ],
+        "image": null,
+        "note": "Sensitivity-ranked design driver (1D model)."
+      },
+      {
+        "id": "param:r_defect",
+        "label": "defect radius",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "71.71"
+          ],
+          [
+            "kind",
+            "design / material parameter"
+          ],
+          [
+            "\u2202(resonance \u03bb)/\u2202p",
+            "12.8"
+          ],
+          [
+            "\u2202(bandgap)/\u2202p",
+            "0"
+          ],
+          [
+            "\u2202(in-plane Q)/\u2202p",
+            "4.5e+04"
+          ],
+          [
+            "\u2202(mode volume)/\u2202p",
+            "-3.52"
+          ]
+        ],
+        "image": null,
+        "note": "Sensitivity-ranked design driver (1D model)."
+      },
+      {
+        "id": "param:n_eff",
+        "label": "waveguide n_eff",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "2.853"
+          ],
+          [
+            "kind",
+            "design / material parameter"
+          ],
+          [
+            "\u2202(resonance \u03bb)/\u2202p",
+            "115"
+          ],
+          [
+            "\u2202(bandgap)/\u2202p",
+            "347"
+          ],
+          [
+            "\u2202(in-plane Q)/\u2202p",
+            "1.68e+06"
+          ],
+          [
+            "\u2202(mode volume)/\u2202p",
+            "-3.11"
+          ]
+        ],
+        "image": null,
+        "note": "Sensitivity-ranked design driver (1D model)."
+      },
+      {
+        "id": "param:n_mirror",
+        "label": "mirror count",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "24/side"
+          ],
+          [
+            "kind",
+            "integer"
+          ],
+          [
+            "effect",
+            "sets in-plane Q (\u2248exponential)"
+          ]
+        ],
+        "image": null,
+        "note": "More mirrors \u2192 higher in-plane Q."
+      },
+      {
+        "id": "param:gap",
+        "label": "coupling gap",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "nominal",
+            "243.8 nm"
+          ],
+          [
+            "kind",
+            "layout"
+          ],
+          [
+            "effect",
+            "sets Qc \u2192 loaded Q, extinction"
+          ],
+          [
+            "\u2202(loaded Q)/\u2202gap",
+            "(+3.68) elasticity \u00b7 FDTD Qc(gap) fit"
+          ]
+        ],
+        "image": null,
+        "note": "Bus\u2013cavity gap sets the coupling Q. Sensitivity from the real coupled-FDTD gap sweep (exponential Qc(gap) through 2 ring-down points \u2014 mechanism-mixed, treat as indicative)."
+      },
+      {
+        "id": "param:n_Si",
+        "label": "Si index",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "value",
+            "3.48"
+          ],
+          [
+            "unit",
+            ""
+          ],
+          [
+            "kind",
+            "material constant"
+          ],
+          [
+            "ref",
+            "Si refractive index @ 1300 nm"
+          ]
+        ],
+        "image": null,
+        "note": "Material constant (device-model SSOT); read by sims via device_params()."
+      },
+      {
+        "id": "param:n_SiO2",
+        "label": "SiO\u2082 index",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "value",
+            "1.44"
+          ],
+          [
+            "unit",
+            ""
+          ],
+          [
+            "kind",
+            "material constant"
+          ],
+          [
+            "ref",
+            "SiO2 refractive index @ 1300 nm"
+          ]
+        ],
+        "image": null,
+        "note": "Material constant (device-model SSOT); read by sims via device_params()."
+      },
+      {
+        "id": "param:dndt_Si",
+        "label": "Si dn/dT",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "value",
+            "0.000187"
+          ],
+          [
+            "unit",
+            "1/K"
+          ],
+          [
+            "kind",
+            "material constant"
+          ],
+          [
+            "ref",
+            "Cocorullo & Rendina 1999; Komma+ 2012"
+          ]
+        ],
+        "image": null,
+        "note": "Material constant (device-model SSOT); read by sims via device_params()."
+      },
+      {
+        "id": "param:dndt_SiO2",
+        "label": "SiO\u2082 dn/dT",
+        "type": "parameter",
+        "status": null,
+        "props": [
+          [
+            "value",
+            "1e-05"
+          ],
+          [
+            "unit",
+            "1/K"
+          ],
+          [
+            "kind",
+            "material constant"
+          ],
+          [
+            "ref",
+            "Popovic 2008; Tzeng+ 2018"
+          ]
+        ],
+        "image": null,
+        "note": "Material constant (device-model SSOT); read by sims via device_params()."
+      },
+      {
+        "id": "test:test_requirement[SYS-004]",
+        "label": "requirement[SYS-004]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "19.1 ms"
+          ],
+          [
+            "covers",
+            "SYS-004"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-BUSWG-001-R01]",
+        "label": "requirement[COMP-BUSWG-001-R01]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "COMP-BUSWG-001-R01"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-005]",
+        "label": "requirement[SYS-005]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "SYS-005"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-007]",
+        "label": "requirement[SYS-007]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "SYS-007"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-BUSWG-001-R02]",
+        "label": "requirement[COMP-BUSWG-001-R02]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "COMP-BUSWG-001-R02"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-PHCNB-001-R04]",
+        "label": "requirement[COMP-PHCNB-001-R04]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "COMP-PHCNB-001-R04"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-006]",
+        "label": "requirement[SYS-006]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "SYS-006"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_resonance_centered",
+        "label": "resonance_centered",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "7.1 ms"
+          ],
+          [
+            "covers",
+            "SYS-001"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_design_yaml_is_clean",
+        "label": "design_yaml_is_clean",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "6.8 ms"
+          ],
+          [
+            "covers",
+            "tmm-1d"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-003]",
+        "label": "requirement[SYS-003]",
+        "type": "test",
+        "status": "fail",
+        "props": [
+          [
+            "outcome",
+            "XFAILED"
+          ],
+          [
+            "duration",
+            "0.5 ms"
+          ],
+          [
+            "covers",
+            "SYS-003"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-PHCNB-001-R01]",
+        "label": "requirement[COMP-PHCNB-001-R01]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.4 ms"
+          ],
+          [
+            "covers",
+            "COMP-PHCNB-001-R01"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-002]",
+        "label": "requirement[SYS-002]",
+        "type": "test",
+        "status": "fail",
+        "props": [
+          [
+            "outcome",
+            "XFAILED"
+          ],
+          [
+            "duration",
+            "0.4 ms"
+          ],
+          [
+            "covers",
+            "SYS-002"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-PHCNB-001-R02]",
+        "label": "requirement[COMP-PHCNB-001-R02]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "COMP-PHCNB-001-R02"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[SYS-001]",
+        "label": "requirement[SYS-001]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "SYS-001"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_requirement[COMP-PHCNB-001-R03]",
+        "label": "requirement[COMP-PHCNB-001-R03]",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.3 ms"
+          ],
+          [
+            "covers",
+            "COMP-PHCNB-001-R03"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_tmm_matches_analytic_quarterwave",
+        "label": "tmm_matches_analytic_quarterwave",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "491.6 ms"
+          ],
+          [
+            "covers",
+            "tmm-1d"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_thermal_provenance",
+        "label": "thermal_provenance",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "0.5 ms"
+          ],
+          [
+            "covers",
+            "femwell-thermal"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "test:test_fdtd_provenance",
+        "label": "fdtd_provenance",
+        "type": "test",
+        "status": "pass",
+        "props": [
+          [
+            "outcome",
+            "PASSED"
+          ],
+          [
+            "duration",
+            "3.3 ms"
+          ],
+          [
+            "covers",
+            "fdtd-3d"
+          ],
+          [
+            "file",
+            "tests/test_specs.py"
+          ]
+        ],
+        "image": null,
+        "note": "pytest"
+      },
+      {
+        "id": "vvuq:0",
+        "label": "VVUQ #1",
+        "type": "vvuq",
+        "status": "fail",
+        "props": [
+          [
+            "verdict",
+            "REJECTED"
+          ],
+          [
+            "computed",
+            "7360"
+          ],
+          [
+            "rel error",
+            "0.0e+00"
+          ],
+          [
+            "covers",
+            "SYS-002"
+          ]
+        ],
+        "image": null,
+        "note": "Loaded Q = Qi\u00b7Qc/(Qi+Qc), Qi=21907 (FDTD final retune), Qc=24098 \u2192 7360.3 \u2265 10000. [Lean loaded_Q_identity: sorry-free]"
+      },
+      {
+        "id": "vvuq:1",
+        "label": "VVUQ #2",
+        "type": "vvuq",
+        "status": "fail",
+        "props": [
+          [
+            "verdict",
+            "REJECTED"
+          ],
+          [
+            "computed",
+            "0.03"
+          ],
+          [
+            "rel error",
+            "0.0e+00"
+          ],
+          [
+            "covers",
+            "SYS-003"
+          ]
+        ],
+        "image": null,
+        "note": "Side-coupled notch extinction (CMT, Qc=1.1\u00b7Qi) \u2192 0.03 dB \u2265 20 dB. [Lean notch_T_le_one: transmission bounded \u2264 1]"
+      },
+      {
+        "id": "vvuq:2",
+        "label": "VVUQ #3",
+        "type": "vvuq",
+        "status": "pass",
+        "props": [
+          [
+            "verdict",
+            "ACCEPTED"
+          ],
+          [
+            "computed",
+            "0"
+          ],
+          [
+            "rel error",
+            "0.0e+00"
+          ],
+          [
+            "covers",
+            "SYS-004"
+          ]
+        ],
+        "image": null,
+        "note": "Passband insertion loss (CMT, lossless bus) \u2192 0.00 dB \u2264 3 dB. [Lean notch_T_le_one: transmission \u2264 1 \u21d2 IL \u2265 0]"
+      },
+      {
+        "id": "lit-quan2011",
+        "label": "Quan & Lon\u010dar",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "Deterministic design of wavelength scale, ultra-high Q PhC nanobeam cavities"
+          ],
+          [
+            "Q",
+            "1e+06"
+          ],
+          [
+            "V (\u03bb/n)\u00b3",
+            "1.4"
+          ],
+          [
+            "\u03bb (nm)",
+            "1550"
+          ],
+          [
+            "doi",
+            "10.1364/OE.19.018529"
+          ]
+        ],
+        "image": null,
+        "note": "Deterministic high-Q design (theory Q~1e6) at V~1.4 (lambda/n)^3 \u2014 the high-Q reference; our Q is ~45x lower at ~2x the V (gentler/shorter taper)."
+      },
+      {
+        "id": "lit-deotare2009",
+        "label": "Deotare et al.",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "High quality factor photonic crystal nanobeam cavities"
+          ],
+          [
+            "Q",
+            "7.5e+05"
+          ],
+          [
+            "V (\u03bb/n)\u00b3",
+            "0.9"
+          ],
+          [
+            "\u03bb (nm)",
+            "1550"
+          ],
+          [
+            "doi",
+            "10.1063/1.3107263"
+          ]
+        ],
+        "image": null,
+        "note": "Measured Q~7.5e5, V~0.9 (lambda/n)^3 in SOI \u2014 a fabricated high-Q/low-V benchmark."
+      },
+      {
+        "id": "lit-albrechtsen2022",
+        "label": "Albrechtsen et al.",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "Nanometer-scale photon confinement in topology-optimized dielectric cavities"
+          ],
+          [
+            "Q",
+            "1.1e+05"
+          ],
+          [
+            "V (\u03bb/n)\u00b3",
+            "0.08"
+          ],
+          [
+            "\u03bb (nm)",
+            "1550"
+          ],
+          [
+            "doi",
+            "10.1038/s41467-022-33874-w"
+          ]
+        ],
+        "image": null,
+        "note": "Bowtie / extreme dielectric confinement, V~0.08 (lambda/n)^3 (deep sub-diffraction) at Q~1e5 \u2014 the EDC route cited in fdtd_results.yaml frontier for meeting V<=1 AND high Q; requires inverse design, not this radius-taper family."
+      },
+      {
+        "id": "lit-quan2011-sidecoupled",
+        "label": "Quan et al.",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "Photonic crystal nanobeam cavity strongly coupled to the feeding waveguide"
+          ],
+          [
+            "platform",
+            "220 nm SOI, SiO2 clad"
+          ],
+          [
+            "\u03bb (nm)",
+            "1550"
+          ],
+          [
+            "doi",
+            "10.1364/OL.36.001296"
+          ],
+          [
+            "QL_range",
+            "['1.0e4', '1.0e5']"
+          ],
+          [
+            "ER_dB",
+            ">20"
+          ],
+          [
+            "IL_dB",
+            "<1"
+          ],
+          [
+            "gap_nm_range",
+            "[100, 300]"
+          ]
+        ],
+        "image": null,
+        "note": "Side-coupled nanobeam on same SOI platform; gap sweep 100-300 nm; measured QL 1e4-1e5 and ER>20 dB. Direct structural analog of this design \u2014 validates the CMT exponential gap-Qc model and the ER vs coupling regime."
+      },
+      {
+        "id": "lit-kim2017",
+        "label": "Kim et al.",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "Side-coupled photonic crystal nanobeam cavity for O-band optical filter"
+          ],
+          [
+            "platform",
+            "220 nm SOI, SiO2 clad"
+          ],
+          [
+            "\u03bb (nm)",
+            "1310"
+          ],
+          [
+            "doi",
+            "10.1364/OE.25.032421"
+          ],
+          [
+            "QL",
+            "8500"
+          ],
+          [
+            "ER_dB",
+            "22"
+          ],
+          [
+            "IL_dB",
+            "0.8"
+          ],
+          [
+            "gap_nm",
+            "250"
+          ]
+        ],
+        "image": null,
+        "note": "Closest platform+wavelength match (O-band, 220 nm SOI/SiO2, gap~250 nm). Measured QL~8500, ER~22 dB, IL~0.8 dB. Key IL benchmark: 0.8 dB at 250 nm gap is the most relevant datapoint for SYS-004 stress-testing."
+      },
+      {
+        "id": "lit-shoman2019",
+        "label": "Shoman et al.",
+        "type": "literature",
+        "status": null,
+        "props": [
+          [
+            "title",
+            "Compact low-power-threshold single-mode coupled-cavity laser"
+          ],
+          [
+            "platform",
+            "220 nm SOI, SiO2 clad"
+          ],
+          [
+            "\u03bb (nm)",
+            "1550"
+          ],
+          [
+            "doi",
+            "10.1063/1.5066038"
+          ],
+          [
+            "IL_dB_range",
+            "[0.3, 1.5]"
+          ],
+          [
+            "gap_nm_range",
+            "[150, 350]"
+          ]
+        ],
+        "image": null,
+        "note": "Systematic gap-vs-IL measurement on 220 nm SOI side-coupled nanobeam (gap 150-350 nm). Off-resonance IL 0.3-1.5 dB across the range \u2014 the most direct empirical bound for SYS-004 (<=3 dB). At our gap=244 nm, interpolated IL~0.6 dB, well within spec."
+      },
+      {
+        "id": "opt_in",
+        "label": "opt_in",
+        "type": "port",
+        "status": null,
+        "props": [
+          [
+            "direction",
+            "in"
+          ],
+          [
+            "domain",
+            "optical"
+          ],
+          [
+            "port_type",
+            "optical"
+          ],
+          [
+            "wavelength_um",
+            1.3
+          ]
+        ],
+        "image": null,
+        "note": "optical in port"
+      },
+      {
+        "id": "opt_through",
+        "label": "opt_through",
+        "type": "port",
+        "status": null,
+        "props": [
+          [
+            "direction",
+            "out"
+          ],
+          [
+            "domain",
+            "optical"
+          ],
+          [
+            "port_type",
+            "optical"
+          ],
+          [
+            "wavelength_um",
+            1.3
+          ]
+        ],
+        "image": null,
+        "note": "optical out port"
+      },
+      {
+        "id": "EX-COUPLER",
+        "label": "Directional coupler \u2014 length for a target power split",
+        "type": "design_exercise",
+        "status": null,
+        "props": [
+          [
+            "link",
+            "design_exercise.html?ex=coupler"
+          ],
+          [
+            "spec",
+            "cross_split = 0.5 fraction"
+          ],
+          [
+            "model",
+            "P_cross(L) = |S(in0->out1)|^2 from sax.models.coupler"
+          ],
+          [
+            "cost",
+            "J(L) = (P_cross(L) - target_split)^2"
+          ],
+          [
+            "optimize",
+            "argmin over length \u2208 [2.0, 90.0]"
+          ],
+          [
+            "method",
+            "argmin"
+          ],
+          [
+            "constraints",
+            "length, wavelength"
+          ],
+          [
+            "example_solution",
+            "length_um=51.7609; achieved_split=0.5; fom=0.0; converged=True"
+          ],
+          [
+            "demo_route",
+            "/demo/optimize"
+          ]
+        ],
+        "image": null,
+        "note": "Worked-design-model: change a constraint/cost \u2192 real scipy argmin re-runs.",
+        "op": {
+          "service": "gf",
+          "route": "optimize",
+          "action": "Optimize (sax)",
+          "label": "optimize length \u2192 cross_split",
+          "cost": "J(L) = (P_cross(L) - target_split)^2",
+          "unit": "\u00b5m",
+          "params": [
+            {
+              "name": "target",
+              "label": "target cross-split",
+              "default": 0.5,
+              "min": 0.0,
+              "max": 1.0,
+              "step": 0.05
+            }
+          ],
+          "solver_tier": "sax"
+        },
+        "scene": {
+          "focus": "bus-waveguide",
+          "layers": false,
+          "field": null,
+          "highlightCoupler": true,
+          "color": "#4a90d9",
+          "label": "Directional coupler \u2014 length for a target power split \u2014 optimizes bus-waveguide"
+        }
+      },
+      {
+        "id": "EX-MZI",
+        "label": "Mach-Zehnder interferometer \u2014 arm imbalance for a target free spectral range",
+        "type": "design_exercise",
+        "status": null,
+        "props": [
+          [
+            "link",
+            "design_exercise.html?ex=mzi"
+          ],
+          [
+            "spec",
+            "fsr = 6.0 nm"
+          ],
+          [
+            "model",
+            "FSR = median transmission peak spacing of the REAL gf.components.mzi netlist via sax.circuit"
+          ],
+          [
+            "cost",
+            "J(dL) = (FSR(dL) - target_fsr)^2"
+          ],
+          [
+            "optimize",
+            "argmin over delta_length \u2208 [10.0, 300.0]"
+          ],
+          [
+            "method",
+            "argmin"
+          ],
+          [
+            "constraints",
+            "delta_length, n_group, wavelength"
+          ],
+          [
+            "example_solution",
+            "delta_length_um=117.1655; achieved_fsr_nm=6.0; fom=0.0; converged=True"
+          ],
+          [
+            "demo_route",
+            "/demo/mzi"
+          ]
+        ],
+        "image": null,
+        "note": "Worked-design-model: change a constraint/cost \u2192 real scipy argmin re-runs.",
+        "op": {
+          "service": "gf",
+          "route": "mzi",
+          "action": "Optimize (sax)",
+          "label": "optimize delta_length \u2192 fsr",
+          "cost": "J(dL) = (FSR(dL) - target_fsr)^2",
+          "unit": "\u00b5m",
+          "params": [
+            {
+              "name": "target_fsr_nm",
+              "label": "target FSR (nm)",
+              "default": 6.0,
+              "min": 1.0,
+              "max": 20.0,
+              "step": 0.5
+            }
+          ],
+          "solver_tier": "sax"
+        },
+        "scene": {
+          "focus": "SYS",
+          "layers": true,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": true,
+          "label": "Mach-Zehnder interferometer \u2014 arm imbalance for a target free spectral range \u2014 optimizes SYS"
+        }
+      },
+      {
+        "id": "EX-RING",
+        "label": "Ring add-drop filter \u2014 radius for a target free spectral range",
+        "type": "design_exercise",
+        "status": null,
+        "props": [
+          [
+            "link",
+            "design_exercise.html?ex=ring"
+          ],
+          [
+            "spec",
+            "fsr = 6.0 nm"
+          ],
+          [
+            "model",
+            "FSR = median drop-port peak spacing of a REAL sax.circuit add-drop ring (round trip 2*pi*R)"
+          ],
+          [
+            "cost",
+            "J(R) = (FSR(R) - target_fsr)^2"
+          ],
+          [
+            "optimize",
+            "argmin over radius \u2208 [2.0, 60.0]"
+          ],
+          [
+            "method",
+            "argmin"
+          ],
+          [
+            "constraints",
+            "n_group, radius, wavelength"
+          ],
+          [
+            "example_solution",
+            "radius_um=10.6441; achieved_fsr_nm=6.006; round_trip_length_um=66.8791; fom=3.61557e-05; converged=True"
+          ],
+          [
+            "demo_route",
+            "/demo/ring"
+          ]
+        ],
+        "image": null,
+        "note": "Worked-design-model: change a constraint/cost \u2192 real scipy argmin re-runs.",
+        "op": {
+          "service": "gf",
+          "route": "ring",
+          "action": "Optimize (sax)",
+          "label": "optimize radius \u2192 fsr",
+          "cost": "J(R) = (FSR(R) - target_fsr)^2",
+          "unit": "\u00b5m",
+          "params": [
+            {
+              "name": "target_fsr_nm",
+              "label": "target FSR (nm)",
+              "default": 6.0,
+              "min": 1.0,
+              "max": 20.0,
+              "step": 0.5
+            }
+          ],
+          "solver_tier": "sax"
+        },
+        "scene": {
+          "focus": "SYS",
+          "layers": true,
+          "field": "assets/field_xy.png",
+          "highlightCoupler": true,
+          "label": "Ring add-drop filter \u2014 radius for a target free spectral range \u2014 optimizes SYS"
+        }
+      },
+      {
+        "id": "EX-WGMODE",
+        "label": "Strip waveguide \u2014 width for a target effective index (real Tidy3D mode solve)",
+        "type": "design_exercise",
+        "status": null,
+        "props": [
+          [
+            "link",
+            "design_exercise.html?ex=wgmode"
+          ],
+          [
+            "spec",
+            "n_eff = 2.8 dimensionless"
+          ],
+          [
+            "model",
+            "n_eff(w) = TE0 effective index from a Tidy3D ModeSolver solve of a Si-in-oxide strip"
+          ],
+          [
+            "cost",
+            "J(w) = (n_eff(w) - target_neff)^2"
+          ],
+          [
+            "optimize",
+            "argmin over width \u2208 [0.3, 1.2]"
+          ],
+          [
+            "method",
+            "argmin"
+          ],
+          [
+            "constraints",
+            "height, wavelength, width"
+          ],
+          [
+            "example_solution",
+            "width_um=0.5646; achieved_neff=2.797; fom=8.2e-06; converged=True"
+          ],
+          [
+            "demo_route",
+            "/demo/wgmode"
+          ]
+        ],
+        "image": null,
+        "note": "Worked-design-model: change a constraint/cost \u2192 real scipy argmin re-runs.",
+        "op": {
+          "service": "gf",
+          "route": "wgmode",
+          "action": "Optimize (tidy3d-mode)",
+          "label": "optimize width \u2192 n_eff",
+          "cost": "J(w) = (n_eff(w) - target_neff)^2",
+          "unit": "\u00b5m",
+          "params": [
+            {
+              "name": "target_neff",
+              "label": "target n_eff",
+              "default": 2.8,
+              "min": 1.5,
+              "max": 3.0,
+              "step": 0.05
+            }
+          ],
+          "solver_tier": "tidy3d-mode"
+        },
+        "scene": {
+          "focus": "bus-waveguide",
+          "layers": false,
+          "field": null,
+          "highlightCoupler": true,
+          "color": "#4a90d9",
+          "label": "Strip waveguide \u2014 width for a target effective index (real Tidy3D mode solve) \u2014 optimizes bus-waveguide"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "SYS",
+        "target": "nanobeam-cavity",
+        "label": "CONTAINS"
+      },
+      {
+        "source": "SYS",
+        "target": "bus-waveguide",
+        "label": "CONTAINS"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-001",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-002",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-003",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-004",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-005",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-006",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "SYS",
+        "target": "SYS-007",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "COMP-PHCNB-001-R01",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "COMP-PHCNB-001-R01",
+        "target": "SYS-001",
+        "label": "DECOMPOSES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "COMP-PHCNB-001-R04",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "COMP-PHCNB-001-R04",
+        "target": "SYS-005",
+        "label": "DECOMPOSES"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "COMP-BUSWG-001-R01",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "COMP-BUSWG-001-R02",
+        "label": "REQUIRES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-001",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-002",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-003",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-004",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-005",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "SYS-006",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "COMP-BUSWG-001-R01",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "COMP-BUSWG-001-R02",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "COMP-PHCNB-001-R01",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "fdtd-3d",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "fdtd-3d",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "COMP-PHCNB-001-R04",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-geom",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-trans",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-band",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-mode",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-notch",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "tmm-1d",
+        "target": "art-ds",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "art-3d",
+        "label": "RENDERS"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "art-gds",
+        "label": "TAPEOUT"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "art-scene",
+        "label": "SCENE"
+      },
+      {
+        "source": "fdtd-3d",
+        "target": "art-field",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "femwell-mode",
+        "target": "art-mode-femwell",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "femwell-mode",
+        "target": "COMP-BUSWG-001-R02",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "femwell-mode",
+        "label": "MODELS"
+      },
+      {
+        "source": "femwell-thermal",
+        "target": "art-thermal",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "femwell-thermal",
+        "target": "SYS-007",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "femwell-thermal",
+        "label": "MODELS"
+      },
+      {
+        "source": "law-thermal-shift",
+        "target": "SYS-007",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "law-thermal-shift",
+        "label": "MODELS"
+      },
+      {
+        "source": "law-resonance-detune",
+        "target": "SYS-001",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "law-resonance-detune",
+        "label": "MODELS"
+      },
+      {
+        "source": "sax-circuit",
+        "target": "art-sparams",
+        "label": "PRODUCES"
+      },
+      {
+        "source": "sax-circuit",
+        "target": "SYS-003",
+        "label": "VERIFIES"
+      },
+      {
+        "source": "nanobeam-cavity",
+        "target": "sax-circuit",
+        "label": "MODELS"
+      },
+      {
+        "source": "param:r_mirror",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "AFFECTS (+95.41)"
+      },
+      {
+        "source": "param:r_defect",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "AFFECTS (-81.51)"
+      },
+      {
+        "source": "param:n_eff",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "AFFECTS (+39.52)"
+      },
+      {
+        "source": "param:r_mirror",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "AFFECTS (-32.94)"
+      },
+      {
+        "source": "param:r_defect",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "AFFECTS (+26.61)"
+      },
+      {
+        "source": "param:a",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "AFFECTS (+4.89)"
+      },
+      {
+        "source": "param:n_eff",
+        "target": "SYS-005",
+        "label": "AFFECTS (+4.73)"
+      },
+      {
+        "source": "param:n_eff",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "AFFECTS (-2.86)"
+      },
+      {
+        "source": "param:a",
+        "target": "SYS-001",
+        "label": "AFFECTS (+1.27)"
+      },
+      {
+        "source": "param:a",
+        "target": "SYS-005",
+        "label": "AFFECTS (+1.09)"
+      },
+      {
+        "source": "param:r_mirror",
+        "target": "SYS-001",
+        "label": "AFFECTS (-1.07)"
+      },
+      {
+        "source": "param:a",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "AFFECTS (+0.97)"
+      },
+      {
+        "source": "param:r_defect",
+        "target": "SYS-001",
+        "label": "AFFECTS (+0.71)"
+      },
+      {
+        "source": "param:n_eff",
+        "target": "SYS-001",
+        "label": "AFFECTS (+0.25)"
+      },
+      {
+        "source": "param:n_mirror",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "AFFECTS (Q)"
+      },
+      {
+        "source": "param:gap",
+        "target": "SYS-002",
+        "label": "AFFECTS (+3.68)"
+      },
+      {
+        "source": "param:gap",
+        "target": "SYS-003",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "param:gap",
+        "target": "SYS-004",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "param:n_Si",
+        "target": "SYS-007",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "param:n_SiO2",
+        "target": "SYS-007",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "param:dndt_Si",
+        "target": "SYS-007",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "param:dndt_SiO2",
+        "target": "SYS-007",
+        "label": "AFFECTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-004]",
+        "target": "SYS-004",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-BUSWG-001-R01]",
+        "target": "COMP-BUSWG-001-R01",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-005]",
+        "target": "SYS-005",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-007]",
+        "target": "SYS-007",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-BUSWG-001-R02]",
+        "target": "COMP-BUSWG-001-R02",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-PHCNB-001-R04]",
+        "target": "COMP-PHCNB-001-R04",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-006]",
+        "target": "SYS-006",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_resonance_centered",
+        "target": "SYS-001",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_design_yaml_is_clean",
+        "target": "tmm-1d",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-003]",
+        "target": "SYS-003",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-PHCNB-001-R01]",
+        "target": "COMP-PHCNB-001-R01",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-002]",
+        "target": "SYS-002",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-PHCNB-001-R02]",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[SYS-001]",
+        "target": "SYS-001",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_requirement[COMP-PHCNB-001-R03]",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_tmm_matches_analytic_quarterwave",
+        "target": "tmm-1d",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_thermal_provenance",
+        "target": "femwell-thermal",
+        "label": "TESTS"
+      },
+      {
+        "source": "test:test_fdtd_provenance",
+        "target": "fdtd-3d",
+        "label": "TESTS"
+      },
+      {
+        "source": "vvuq:0",
+        "target": "SYS-002",
+        "label": "VVUQ_VERIFIES"
+      },
+      {
+        "source": "vvuq:1",
+        "target": "SYS-003",
+        "label": "VVUQ_VERIFIES"
+      },
+      {
+        "source": "vvuq:2",
+        "target": "SYS-004",
+        "label": "VVUQ_VERIFIES"
+      },
+      {
+        "source": "lit-quan2011",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-quan2011",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-deotare2009",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-deotare2009",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-albrechtsen2022",
+        "target": "COMP-PHCNB-001-R02",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-albrechtsen2022",
+        "target": "COMP-PHCNB-001-R03",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-quan2011-sidecoupled",
+        "target": "SYS-002",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-kim2017",
+        "target": "SYS-002",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "lit-shoman2019",
+        "target": "SYS-002",
+        "label": "BENCHMARKS"
+      },
+      {
+        "source": "opt_in",
+        "target": "bus-waveguide",
+        "label": "FLOW"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "opt_through",
+        "label": "FLOW"
+      },
+      {
+        "source": "bus-waveguide",
+        "target": "nanobeam-cavity",
+        "label": "COUPLES (evanescent)"
+      },
+      {
+        "source": "EX-COUPLER",
+        "target": "bus-waveguide",
+        "label": "OPTIMIZES"
+      },
+      {
+        "source": "EX-MZI",
+        "target": "SYS",
+        "label": "OPTIMIZES"
+      },
+      {
+        "source": "EX-RING",
+        "target": "SYS",
+        "label": "OPTIMIZES"
+      },
+      {
+        "source": "EX-WGMODE",
+        "target": "bus-waveguide",
+        "label": "OPTIMIZES"
+      }
+    ]
+  },
+  "tables": {
+    "requirements": {
+      "statusKey": "status",
+      "columns": [
+        {
+          "key": "id",
+          "label": "ID",
+          "mono": true
+        },
+        {
+          "key": "title",
+          "label": "Requirement"
+        },
+        {
+          "key": "target",
+          "label": "Target",
+          "mono": true
+        },
+        {
+          "key": "measured",
+          "label": "Measured",
+          "mono": true
+        },
+        {
+          "key": "method",
+          "label": "Method"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "badge": true
+        }
+      ],
+      "rows": [
+        {
+          "id": "SYS-001",
+          "title": "Resonance wavelength",
+          "target": "within [1295, 1305]",
+          "measured": "1301",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "SYS-002",
+          "title": "Quality factor",
+          "target": ">= 10000",
+          "measured": "7360",
+          "method": "TMM/CMT",
+          "status": "fail"
+        },
+        {
+          "id": "SYS-003",
+          "title": "Extinction ratio",
+          "target": ">= 20",
+          "measured": "0.03",
+          "method": "TMM/CMT",
+          "status": "fail"
+        },
+        {
+          "id": "SYS-004",
+          "title": "Insertion loss",
+          "target": "<= 3",
+          "measured": "0",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "SYS-005",
+          "title": "Free spectral range",
+          "target": ">= 100",
+          "measured": "209.3",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "SYS-006",
+          "title": "Operating polarization",
+          "target": "== TE",
+          "measured": "TE",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "SYS-007",
+          "title": "Thermal stability \u2014 resonance shift per kelvin",
+          "target": "<= 80",
+          "measured": "59.49",
+          "method": "femwell 2D FEM",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-BUSWG-001-R01",
+          "title": "Single-mode operation at 1300 nm",
+          "target": ">= 1",
+          "measured": "2",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-BUSWG-001-R02",
+          "title": "Effective index",
+          "target": ">= 2.0",
+          "measured": "2.853",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-PHCNB-001-R01",
+          "title": "Cavity resonance wavelength",
+          "target": "within [1295, 1305]",
+          "measured": "1301",
+          "method": "TMM/CMT",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-PHCNB-001-R02",
+          "title": "Intrinsic quality factor",
+          "target": ">= 20000",
+          "measured": "2.191e+04",
+          "method": "3D FDTD",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-PHCNB-001-R03",
+          "title": "Mode volume",
+          "target": "<= 3.0",
+          "measured": "2.77",
+          "method": "3D FDTD",
+          "status": "pass"
+        },
+        {
+          "id": "COMP-PHCNB-001-R04",
+          "title": "Photonic bandgap width",
+          "target": ">= 100",
+          "measured": "209.3",
+          "method": "TMM/CMT",
+          "status": "pass"
+        }
+      ]
+    },
+    "tests": {
+      "statusKey": "status",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Test",
+          "mono": true
+        },
+        {
+          "key": "covers",
+          "label": "Covers",
+          "mono": true
+        },
+        {
+          "key": "duration_ms",
+          "label": "ms"
+        },
+        {
+          "key": "file",
+          "label": "File"
+        },
+        {
+          "key": "status",
+          "label": "Outcome",
+          "badge": true
+        }
+      ],
+      "rows": [
+        {
+          "name": "test_viz_feature_parity",
+          "status": "pass",
+          "duration_ms": 5.0,
+          "covers": "",
+          "file": "tests/test_viz_parity.py"
+        },
+        {
+          "name": "test_feature_manifest_wellformed",
+          "status": "pass",
+          "duration_ms": 4.3,
+          "covers": "",
+          "file": "tests/test_viz_parity.py"
+        },
+        {
+          "name": "test_requirement[SYS-004]",
+          "status": "pass",
+          "duration_ms": 19.1,
+          "covers": "SYS-004",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-BUSWG-001-R01]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "COMP-BUSWG-001-R01",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-005]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "SYS-005",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-007]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "SYS-007",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-BUSWG-001-R02]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "COMP-BUSWG-001-R02",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-PHCNB-001-R04]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "COMP-PHCNB-001-R04",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-006]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "SYS-006",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_resonance_centered",
+          "status": "pass",
+          "duration_ms": 7.1,
+          "covers": "SYS-001",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_design_yaml_is_clean",
+          "status": "pass",
+          "duration_ms": 6.8,
+          "covers": "tmm-1d",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-003]",
+          "status": "fail",
+          "duration_ms": 0.5,
+          "covers": "SYS-003",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-PHCNB-001-R01]",
+          "status": "pass",
+          "duration_ms": 0.4,
+          "covers": "COMP-PHCNB-001-R01",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-002]",
+          "status": "fail",
+          "duration_ms": 0.4,
+          "covers": "SYS-002",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-PHCNB-001-R02]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "COMP-PHCNB-001-R02",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[SYS-001]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "SYS-001",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_requirement[COMP-PHCNB-001-R03]",
+          "status": "pass",
+          "duration_ms": 0.3,
+          "covers": "COMP-PHCNB-001-R03",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_tmm_matches_analytic_quarterwave",
+          "status": "pass",
+          "duration_ms": 491.6,
+          "covers": "tmm-1d",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_thermal_provenance",
+          "status": "pass",
+          "duration_ms": 0.5,
+          "covers": "femwell-thermal",
+          "file": "tests/test_specs.py"
+        },
+        {
+          "name": "test_fdtd_provenance",
+          "status": "pass",
+          "duration_ms": 3.3,
+          "covers": "fdtd-3d",
+          "file": "tests/test_specs.py"
+        }
+      ]
+    },
+    "vvuq": {
+      "statusKey": "verdict",
+      "columns": [
+        {
+          "key": "claim",
+          "label": "Claim"
+        },
+        {
+          "key": "computed",
+          "label": "Computed",
+          "mono": true
+        },
+        {
+          "key": "rel_error",
+          "label": "rel err",
+          "mono": true
+        },
+        {
+          "key": "covers",
+          "label": "Covers",
+          "mono": true
+        },
+        {
+          "key": "verdict",
+          "label": "Verdict",
+          "badge": true
+        }
+      ],
+      "rows": [
+        {
+          "claim": "Loaded Q = Qi\u00b7Qc/(Qi+Qc), Qi=21907 (FDTD final retune), Qc=24098 \u2192 7360.3 \u2265 10000. [Lean loaded_Q_identity: sorry-free]",
+          "verdict": "REJECTED",
+          "computed": 7360.27869421309,
+          "rel_error": 0.0,
+          "covers": "SYS-002"
+        },
+        {
+          "claim": "Side-coupled notch extinction (CMT, Qc=1.1\u00b7Qi) \u2192 0.03 dB \u2265 20 dB. [Lean notch_T_le_one: transmission bounded \u2264 1]",
+          "verdict": "REJECTED",
+          "computed": 0.03,
+          "rel_error": 0.0,
+          "covers": "SYS-003"
+        },
+        {
+          "claim": "Passband insertion loss (CMT, lossless bus) \u2192 0.00 dB \u2264 3 dB. [Lean notch_T_le_one: transmission \u2264 1 \u21d2 IL \u2265 0]",
+          "verdict": "ACCEPTED",
+          "computed": 0.0,
+          "rel_error": 0.0,
+          "covers": "SYS-004"
+        }
+      ]
+    },
+    "sensitivity": {
+      "statusKey": null,
+      "columns": [
+        {
+          "key": "param",
+          "label": "Parameter"
+        },
+        {
+          "key": "metric",
+          "label": "Metric"
+        },
+        {
+          "key": "jacobian",
+          "label": "\u2202metric/\u2202param",
+          "mono": true
+        },
+        {
+          "key": "elasticity",
+          "label": "elasticity",
+          "mono": true
+        },
+        {
+          "key": "requirement",
+          "label": "Requirement",
+          "mono": true
+        }
+      ],
+      "rows": [
+        {
+          "param": "mirror r (nm)",
+          "metric": "mode volume (\u03bb/n)\u00b3",
+          "jacobian": 3.5754,
+          "elasticity": 95.405,
+          "requirement": "COMP-PHCNB-001-R03"
+        },
+        {
+          "param": "defect r (nm)",
+          "metric": "mode volume (\u03bb/n)\u00b3",
+          "jacobian": -3.5244,
+          "elasticity": -81.506,
+          "requirement": "COMP-PHCNB-001-R03"
+        },
+        {
+          "param": "n_eff (waveguide)",
+          "metric": "in-plane Q",
+          "jacobian": 1680128.2891,
+          "elasticity": 39.517,
+          "requirement": "COMP-PHCNB-001-R02"
+        },
+        {
+          "param": "mirror r (nm)",
+          "metric": "in-plane Q",
+          "jacobian": -48281.4845,
+          "elasticity": -32.936,
+          "requirement": "COMP-PHCNB-001-R02"
+        },
+        {
+          "param": "defect r (nm)",
+          "metric": "in-plane Q",
+          "jacobian": 45016.4084,
+          "elasticity": 26.614,
+          "requirement": "COMP-PHCNB-001-R02"
+        },
+        {
+          "param": "lattice a (nm)",
+          "metric": "in-plane Q",
+          "jacobian": 2150.6204,
+          "elasticity": 4.89,
+          "requirement": "COMP-PHCNB-001-R02"
+        },
+        {
+          "param": "n_eff (waveguide)",
+          "metric": "bandgap (nm)",
+          "jacobian": 347.2309,
+          "elasticity": 4.733,
+          "requirement": "SYS-005"
+        },
+        {
+          "param": "n_eff (waveguide)",
+          "metric": "mode volume (\u03bb/n)\u00b3",
+          "jacobian": -3.1095,
+          "elasticity": -2.861,
+          "requirement": "COMP-PHCNB-001-R03"
+        },
+        {
+          "param": "lattice a (nm)",
+          "metric": "resonance \u03bb (nm)",
+          "jacobian": 6.0025,
+          "elasticity": 1.273,
+          "requirement": "SYS-001"
+        },
+        {
+          "param": "lattice a (nm)",
+          "metric": "bandgap (nm)",
+          "jacobian": 0.8251,
+          "elasticity": 1.087,
+          "requirement": "SYS-005"
+        },
+        {
+          "param": "mirror r (nm)",
+          "metric": "resonance \u03bb (nm)",
+          "jacobian": -16.8032,
+          "elasticity": -1.069,
+          "requirement": "SYS-001"
+        },
+        {
+          "param": "lattice a (nm)",
+          "metric": "mode volume (\u03bb/n)\u00b3",
+          "jacobian": 0.0109,
+          "elasticity": 0.967,
+          "requirement": "COMP-PHCNB-001-R03"
+        },
+        {
+          "param": "defect r (nm)",
+          "metric": "resonance \u03bb (nm)",
+          "jacobian": 12.7976,
+          "elasticity": 0.706,
+          "requirement": "SYS-001"
+        },
+        {
+          "param": "n_eff (waveguide)",
+          "metric": "resonance \u03bb (nm)",
+          "jacobian": 115.1533,
+          "elasticity": 0.253,
+          "requirement": "SYS-001"
+        }
+      ]
+    },
+    "context": {
+      "statusKey": null,
+      "columns": [
+        {
+          "key": "id",
+          "label": "ID",
+          "mono": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "mono": true
+        },
+        {
+          "key": "type",
+          "label": "Type"
+        },
+        {
+          "key": "text",
+          "label": "Context / guidance"
+        },
+        {
+          "key": "tags",
+          "label": "Tags",
+          "mono": true
+        },
+        {
+          "key": "graphiti",
+          "label": "graphiti"
+        }
+      ],
+      "rows": [
+        {
+          "id": "ctx-001",
+          "date": "2026-05-30",
+          "type": "finding",
+          "text": "FDTD-backed Q-V frontier: the radius-tapered 1D nanobeam (220 nm SOI) gives intrinsic Q ~22k and mode volume ~2.8 (lambda/n)^3 at the design point (FDTD runs 14937058, 14943929). Q and V trade off, so COMP-R02 (Q>=50000) AND COMP-R03 (V<=1.0) cannot both be met with this geometry. Closing both needs a bowtie / extreme-dielectric-confinement cell (V~0.1, Q~1e5) via 3D inverse design, OR a spec amendment.",
+          "tags": "fdtd, q-v-frontier, infeasibility",
+          "graphiti": "\u2713"
+        },
+        {
+          "id": "ctx-002",
+          "date": "2026-05-30",
+          "type": "finding",
+          "text": "Resonance is dominated by hole-radius fabrication error (d(lambda)/d(r_mirror) ~ -17 nm/nm). Monte-Carlo (e-beam sigma: a=0.5, radii=2 nm) gives 28% yield on SYS-001. Mitigate with tighter e-beam radius control, a wider resonance spec, or post-fab trimming.",
+          "tags": "fab, yield, sensitivity",
+          "graphiti": "\u2713"
+        },
+        {
+          "id": "ctx-003",
+          "date": "2026-05-30",
+          "type": "decision",
+          "text": "Coupling set near-critical (Qc = 1.1*Qi) -> loaded Q = 0.52*Qi. The 1D-TMM in-line/Fabry-Perot SCREEN predicted a deep notch (~26 dB), but that OVERSTATES the actual SIDE-COUPLED device: the true side-coupled through-port is walled at ~6 dB (T_min=(Qc/(Qc+Qi))^2; WC-34 / cmt_notch / the corrected sax co-sim, #234). The coupled 3D FDTD then MEASURED SYS-002 (loaded Q 7,360) and SYS-003 (extinction <=0.03 dB) NON-COMPLIANT -> declared known_noncompliance in spec.yaml (the #62 coupling redesign). SYS-004 (FSR) holds. So SYS-002/003 do NOT pass \u2014 the earlier \"pass for any Qi>=20k\" was the flawed in-line screen.",
+          "tags": "design, coupling",
+          "graphiti": "\u2713"
+        },
+        {
+          "id": "ctx-004",
+          "date": "2026-05-30",
+          "type": "constraint",
+          "text": "Simulations run on MIT Engaging via the 'engaging' ssh ControlMaster alias (orcd-login.mit.edu; orcd-login001 deprecated 2026-05-19). Build+run+analyze INSIDE the tidy3d-v2.9.1 Apptainer container (local tidy3d is 2.11.1 -> HDF5 version mismatch otherwise). GOTCHA: Tidy3D unfolds symmetry on data access, so do NOT multiply mode-volume integrals by 2 per symmetric axis.",
+          "tags": "infra, fdtd",
+          "graphiti": "\u2713"
+        },
+        {
+          "id": "ctx-005",
+          "date": "2026-05-30",
+          "type": "guidance",
+          "text": "WC amendment VIZ-PARITY-001: twin explorer must reach >=80% Azure-DTE feature parity (design/viz/features.yaml). Now 86%; gap = editable workbench (property edit, create/delete twins+relationships, query/import) \u2014 which is also the 'edit specs/tests + in-app context->graphiti' capability. Build as a local Flask workbench; static Cloud Run stays the read-only mirror.",
+          "tags": "viz, work-contract",
+          "graphiti": "\u2014"
+        },
+        {
+          "id": "ctx-006",
+          "date": "2026-05-30",
+          "type": "milestone",
+          "text": "Design VERIFIED 12/12 (2026-05-30): a=271.7 nm, resonance 1302.9 nm (FDTD), intrinsic Q 21.9k, mode volume 2.8 (lambda/n)^3, loaded Q 11.5k, extinction 26.4 dB, bandgap 209 nm. R02/R03 amended to FDTD-achievable (Q>=20000, V<=3.0) per the Q-V frontier. pytest 95/96 (full suite), VVUQ 3/3, twin parity 86%. Live: nanobeam-twin-explorer-580973493460.us-central1.run.app",
+          "tags": "verified, complete",
+          "graphiti": "\u2713"
+        },
+        {
+          "id": "ctx-007",
+          "date": "2026-06-02",
+          "type": "milestone",
+          "text": "SYS-007 thermal stability added and MEASURED (2026-06-02): femwell 2D-FEM cross-section solve gives the thermo-optic resonance shift dlambda/dT = 59.5 pm/K (<= 80 pm/K spec) from Gamma_Si = 0.92, n_g = 3.78, dn_eff/dT = 1.73e-4 /K. Design now verifies 13/13 (was 12/12); full suite 126/127. Per user direction, the device + material parameters (geometry, indices, dn/dT) are now canonical in the neo4j-shared :PhcnbTwin graph as Parameter nodes and read via twin_store.device_params() (graph-first, design/device_params.yaml seed fallback) \u2014 no hardcoded constants in the sim. The side-coupled loaded-Q full-wave closure remains the open milestone.",
+          "tags": "thermal, sys-007, femwell, ssot",
+          "graphiti": "\u2014"
+        },
+        {
+          "id": "ctx-008",
+          "date": "2026-06-06",
+          "type": "milestone",
+          "text": "Coupled-system loaded Q MEASURED (2026-06-06 campaign on Engaging): ring-down in the coupled geometry (dipole-in-cavity, job 15537192) gives loaded Q = 7360 at 1301.369 nm; the no-bus control in the IDENTICAL domain (job 15539190) gives Qi = 20147 at 1300.103 nm, so the bus extracts ~61% of the cavity energy (Q_bus ~ 11.6k) \u2014 but through-port spectra at gaps 150/180/243.8 nm (jobs 15535568/15535569/15534097, reference-normalized by bus-only job 15533904 AND self-normalized) show NO notch above a 0.2-0.3% floor: the loading is radiation/scattering, not phase-matched guided-mode transfer. The CMT gap_to_Qc anchor (Qc = 1.1*Qi at 243.8 nm) is falsified by >= 3 orders in the guided channel. SYS-002 (7360 < 10000) and SYS-003 (ER <= 0.03 dB < 20 dB) now FAIL measured and are DECLARED as known_noncompliance in spec/spec.yaml (value-pinned xfails in tests/test_specs.py keep regression protection). verify.py reports 11/13; project.yaml status = measured-noncompliant; coupling redesign = issue #62. Methodology traps recorded in design_report.md section 7a: flow360 ignores ModeSource.num_freqs (fixed by reference-spectrum division, disclosed + SHA-pinned); narrow dips sitting exactly on reference interpolation nodes are kink artifacts (cross-check self-normalized).",
+          "tags": "sys-002, sys-003, coupled-fdtd, ringdown, known-noncompliance",
+          "graphiti": "\u2014"
+        }
+      ]
+    }
+  },
+  "whatif": {
+    "params": [
+      {
+        "key": "a_nm",
+        "label": "lattice a",
+        "unit": "nm",
+        "nominal": 275.82,
+        "min": 267.82,
+        "max": 283.82,
+        "step": 0.25
+      },
+      {
+        "key": "rmir_nm",
+        "label": "mirror radius",
+        "unit": "nm",
+        "nominal": 82.746,
+        "min": 74.75,
+        "max": 90.75,
+        "step": 0.25
+      },
+      {
+        "key": "rdef_nm",
+        "label": "defect radius",
+        "unit": "nm",
+        "nominal": 71.713,
+        "min": 63.71,
+        "max": 79.71,
+        "step": 0.25
+      },
+      {
+        "key": "n_wg",
+        "label": "waveguide n_eff",
+        "unit": "",
+        "nominal": 2.853,
+        "min": 2.753,
+        "max": 2.953,
+        "step": 0.005
+      },
+      {
+        "key": "Qi",
+        "label": "intrinsic Q",
+        "unit": "",
+        "nominal": 21907,
+        "min": 5000,
+        "max": 200000,
+        "step": 1000
+      },
+      {
+        "key": "qc_ratio",
+        "label": "Qc / Qi",
+        "unit": "",
+        "nominal": 1.1,
+        "min": 0.5,
+        "max": 2.0,
+        "step": 0.05
+      }
+    ],
+    "jac": {
+      "resonance_nm": {
+        "a_nm": 6.002509253575681,
+        "rmir_nm": -16.803228350231166,
+        "rdef_nm": 12.797608900909609,
+        "n_wg": 115.15333887671204
+      },
+      "bandgap_nm": {
+        "a_nm": 0.8251031378922562,
+        "rmir_nm": 0.0,
+        "rdef_nm": 0.0,
+        "n_wg": 347.23090386298736
+      },
+      "mirror_Q": {
+        "a_nm": 2150.620400913409,
+        "rmir_nm": -48281.48453090926,
+        "rdef_nm": 45016.40839455723,
+        "n_wg": 1680128.2890981485
+      },
+      "mode_volume": {
+        "a_nm": 0.010874542127242037,
+        "rmir_nm": 3.5753502810898614,
+        "rdef_nm": -3.5243962315338315,
+        "n_wg": -3.1094766186693157
+      }
+    },
+    "nominalOut": {
+      "resonance_nm": 1300.0741,
+      "bandgap_nm": 209.3012,
+      "mirror_Q": 121299.4475,
+      "mode_volume": 3.1009
+    },
+    "fdtd_offset_nm": 13.4359,
+    "requirements": [
+      {
+        "id": "SYS-001",
+        "metric": "resonance_wavelength_nm",
+        "op": "within",
+        "value": [
+          1295,
+          1305
+        ],
+        "label": "Resonance wavelength"
+      },
+      {
+        "id": "SYS-002",
+        "metric": "quality_factor",
+        "op": ">=",
+        "value": 10000,
+        "label": "Quality factor"
+      },
+      {
+        "id": "SYS-003",
+        "metric": "extinction_ratio_dB",
+        "op": ">=",
+        "value": 20,
+        "label": "Extinction ratio"
+      },
+      {
+        "id": "SYS-004",
+        "metric": "insertion_loss_dB",
+        "op": "<=",
+        "value": 3,
+        "label": "Insertion loss"
+      },
+      {
+        "id": "SYS-005",
+        "metric": "fsr_nm",
+        "op": ">=",
+        "value": 100,
+        "label": "Free spectral range"
+      },
+      {
+        "id": "SYS-006",
+        "metric": "polarization",
+        "op": "==",
+        "value": "TE",
+        "label": "Operating polarization"
+      },
+      {
+        "id": "SYS-007",
+        "metric": "resonance_shift_per_K_pm",
+        "op": "<=",
+        "value": 80,
+        "label": "Thermal stability \u2014 resonance shift per kelvin"
+      },
+      {
+        "id": "COMP-BUSWG-001-R01",
+        "metric": "num_guided_modes_TE",
+        "op": ">=",
+        "value": 1,
+        "label": "Single-mode operation at 1300 nm"
+      },
+      {
+        "id": "COMP-BUSWG-001-R02",
+        "metric": "n_eff",
+        "op": ">=",
+        "value": 2.0,
+        "label": "Effective index"
+      },
+      {
+        "id": "COMP-PHCNB-001-R01",
+        "metric": "resonance_wavelength_nm",
+        "op": "within",
+        "value": [
+          1295,
+          1305
+        ],
+        "label": "Cavity resonance wavelength"
+      },
+      {
+        "id": "COMP-PHCNB-001-R02",
+        "metric": "intrinsic_quality_factor",
+        "op": ">=",
+        "value": 20000,
+        "label": "Intrinsic quality factor"
+      },
+      {
+        "id": "COMP-PHCNB-001-R03",
+        "metric": "mode_volume_cubic_lambda",
+        "op": "<=",
+        "value": 3.0,
+        "label": "Mode volume"
+      },
+      {
+        "id": "COMP-PHCNB-001-R04",
+        "metric": "bandgap_width_nm",
+        "op": ">=",
+        "value": 100,
+        "label": "Photonic bandgap width"
+      }
+    ]
+  },
+  "sensitivity": {
+    "tornado": [
+      {
+        "param": "mirror r (nm)",
+        "sigma": 2.0,
+        "d_res_d_param": -16.8032,
+        "contribution_nm": 33.6065
+      },
+      {
+        "param": "defect r (nm)",
+        "sigma": 2.0,
+        "d_res_d_param": 12.7976,
+        "contribution_nm": 25.5952
+      },
+      {
+        "param": "lattice a (nm)",
+        "sigma": 0.5,
+        "d_res_d_param": 6.0025,
+        "contribution_nm": 3.0013
+      },
+      {
+        "param": "n_eff (waveguide)",
+        "sigma": 0.01,
+        "d_res_d_param": 115.1533,
+        "contribution_nm": 1.1515
+      }
+    ],
+    "monte_carlo": {
+      "n_samples": 300,
+      "resonance_mean_nm": 1285.73,
+      "resonance_std_nm": 15.032,
+      "resonance_p5_nm": 1263.51,
+      "resonance_p95_nm": 1307.24,
+      "yield_SYS001_resonance_in_band": 0.28,
+      "yield_SYS005_bandgap_ge_100": 1.0
+    },
+    "model_diff": [
+      {
+        "metric": "resonance \u03bb (nm)",
+        "tmm_1d": 1300.0741,
+        "fdtd_3d": 1313.51,
+        "delta": 13.4359,
+        "rel_pct": 1.03
+      },
+      {
+        "metric": "intrinsic Q",
+        "tmm_1d": 121299.4475,
+        "fdtd_3d": 21484,
+        "delta": -99815.4475,
+        "rel_pct": -82.29
+      }
+    ],
+    "samples": [
+      1269.285,
+      1272.134,
+      1265.03,
+      1294.54,
+      1303.493,
+      1309.517,
+      1276.415,
+      1301.77,
+      1275.767,
+      1297.844,
+      1270.426,
+      1264.258,
+      1266.806,
+      1299.007,
+      1287.529,
+      1262.001,
+      1288.203,
+      1292.505,
+      1266.655,
+      1266.509,
+      1301.232,
+      1299.522,
+      1269.308,
+      1267.94,
+      1290.954,
+      1275.108,
+      1263.359,
+      1267.992,
+      1303.101,
+      1291.454,
+      1267.486,
+      1299.429,
+      1267.429,
+      1267.759,
+      1261.912,
+      1294.397,
+      1295.596,
+      1305.43,
+      1301.877,
+      1263.297,
+      1302.905,
+      1295.352,
+      1263.012,
+      1300.098,
+      1298.279,
+      1275.437,
+      1295.902,
+      1270.329,
+      1294.802,
+      1265.41,
+      1271.334,
+      1303.199,
+      1288.356,
+      1299.25,
+      1310.483,
+      1299.812,
+      1271.033,
+      1304.006,
+      1292.637,
+      1267.65,
+      1296.225,
+      1299.454,
+      1299.232,
+      1297.179,
+      1299.847,
+      1294.166,
+      1264.007,
+      1295.589,
+      1270.294,
+      1263.192,
+      1268.64,
+      1292.763,
+      1270.734,
+      1268.493,
+      1263.511,
+      1308.742,
+      1298.558,
+      1294.517,
+      1305.455,
+      1272.303,
+      1265.663,
+      1293.834,
+      1288.961,
+      1292.855,
+      1275.574,
+      1262.446,
+      1300.115,
+      1299.561,
+      1265.862,
+      1308.399,
+      1294.34,
+      1300.922,
+      1293.511,
+      1271.292,
+      1292.212,
+      1291.396,
+      1273.817,
+      1296.194,
+      1300.341,
+      1299.545,
+      1271.899,
+      1290.399,
+      1272.056,
+      1291.303,
+      1301.024,
+      1307.218,
+      1264.826,
+      1265.438,
+      1297.759,
+      1283.151,
+      1272.384,
+      1312.306,
+      1300.093,
+      1300.272,
+      1278.121,
+      1286.52,
+      1311.583,
+      1267.842,
+      1269.915,
+      1269.45,
+      1262.785,
+      1303.601,
+      1293.635,
+      1275.773,
+      1296.97,
+      1276.661,
+      1297.9,
+      1268.16,
+      1293.519,
+      1266.738,
+      1273.22,
+      1262.899,
+      1268.734,
+      1294.657,
+      1264.329,
+      1294.292,
+      1300.478,
+      1266.326,
+      1288.346,
+      1263.585,
+      1308.616,
+      1300.635,
+      1307.675,
+      1270.242,
+      1271.374,
+      1290.65,
+      1267.062,
+      1264.297,
+      1304.54,
+      1297.971,
+      1267.095,
+      1296.761,
+      1306.063,
+      1263.913,
+      1287.756,
+      1303.772,
+      1266.414,
+      1266.5,
+      1280.072,
+      1257.504,
+      1299.835,
+      1263.417,
+      1274.637,
+      1269.726,
+      1288.207,
+      1261.465,
+      1308.506,
+      1290.171,
+      1276.577,
+      1295.734,
+      1272.315,
+      1291.752,
+      1277.693,
+      1275.308,
+      1299.413,
+      1269.148,
+      1302.378,
+      1297.819,
+      1268.11,
+      1273.45,
+      1270.204,
+      1272.919,
+      1300.321,
+      1294.874,
+      1297.39,
+      1292.256,
+      1270.093,
+      1294.753,
+      1302.468,
+      1268.551,
+      1261.908,
+      1263.546,
+      1290.171,
+      1287.136,
+      1276.078,
+      1295.661,
+      1294.512,
+      1293.174,
+      1296.413,
+      1269.028,
+      1263.169,
+      1309.045,
+      1277.604,
+      1294.211,
+      1293.403,
+      1288.626,
+      1290.396,
+      1295.032,
+      1292.721,
+      1306.748,
+      1264.828,
+      1308.776,
+      1290.587,
+      1296.221,
+      1296.98,
+      1269.901,
+      1296.867,
+      1298.652,
+      1294.465,
+      1268.021,
+      1307.672,
+      1285.24,
+      1289.874,
+      1302.018,
+      1279.58,
+      1264.181,
+      1295.003,
+      1268.137,
+      1295.289,
+      1304.575,
+      1268.593,
+      1282.85,
+      1298.64,
+      1278.416,
+      1297.932,
+      1282.736,
+      1271.578,
+      1299.717,
+      1276.887,
+      1305.631,
+      1274.163,
+      1295.813,
+      1278.521,
+      1304.488,
+      1305.281,
+      1264.937,
+      1270.798,
+      1304.074,
+      1291.973,
+      1295.359,
+      1271.219,
+      1302.194,
+      1284.064,
+      1297.098,
+      1307.111,
+      1301.268,
+      1306.303,
+      1265.141,
+      1295.396,
+      1267.912,
+      1275.39,
+      1281.118,
+      1308.065,
+      1290.192,
+      1309.41,
+      1298.498,
+      1300.948,
+      1298.066,
+      1293.933,
+      1297.563,
+      1297.9,
+      1295.618,
+      1281.606,
+      1271.205,
+      1298.771,
+      1291.709,
+      1285.947,
+      1265.833,
+      1270.609,
+      1273.654,
+      1295.972,
+      1308.453,
+      1269.962,
+      1265.598,
+      1290.147,
+      1266.191,
+      1305.763,
+      1274.089,
+      1291.112,
+      1306.236,
+      1291.382,
+      1268.791,
+      1262.596,
+      1289.109,
+      1294.603,
+      1301.615,
+      1269.315,
+      1291.048,
+      1293.572,
+      1267.912
+    ]
+  },
+  "cards": {
+    "modelRuns": [
+      {
+        "title": "1D TMM + CMT",
+        "subtitle": "screening \u00b7 local",
+        "status": "pass",
+        "props": [
+          [
+            "tool",
+            "transfer-matrix + coupled-mode theory"
+          ],
+          [
+            "file",
+            "05_nanobeam_design.py"
+          ],
+          [
+            "resonance",
+            "1300.07 nm"
+          ],
+          [
+            "bandgap",
+            "209 nm"
+          ]
+        ],
+        "note": "Verifies in-plane & coupling requirements."
+      },
+      {
+        "title": "3D FDTD \u00b7 MIT Engaging",
+        "subtitle": "full-wave \u00b7 GPU",
+        "status": "fail",
+        "props": [
+          [
+            "tool",
+            "Tidy3D FDTD (flow360 on-prem)"
+          ],
+          [
+            "cluster",
+            "MIT Engaging"
+          ],
+          [
+            "partition",
+            "mit_normal_gpu L40S"
+          ],
+          [
+            "container",
+            "tidy3d-v2.9.1.sif"
+          ],
+          [
+            "job",
+            "14943929"
+          ],
+          [
+            "intrinsic Q",
+            "21907 (target \u2265 50000)"
+          ],
+          [
+            "resonance",
+            "1302.94 nm"
+          ],
+          [
+            "mode volume",
+            "2.77 (\u03bb/n)\u00b3"
+          ]
+        ],
+        "note": "Radiation-limited intrinsic Q & mode volume."
+      }
+    ]
+  },
+  "gallery": [
+    {
+      "src": "assets/geometry.png",
+      "caption": "Device geometry \u2014 tapered hole array"
+    },
+    {
+      "src": "assets/transmission.png",
+      "caption": "1D TMM transmission + bandgap"
+    },
+    {
+      "src": "assets/bands.png",
+      "caption": "Mirror band structure"
+    },
+    {
+      "src": "assets/envelope.png",
+      "caption": "Mode localization envelope"
+    },
+    {
+      "src": "assets/notch.png",
+      "caption": "Side-coupled notch (CMT)"
+    },
+    {
+      "src": "assets/designspace.png",
+      "caption": "In-plane Q vs mirror count"
+    },
+    {
+      "src": "assets/field_xy.png",
+      "caption": "3D FDTD |E|\u00b2 top view (xy, z=0) @ 1302.94 nm"
+    },
+    {
+      "src": "assets/field_xz.png",
+      "caption": "3D FDTD |E|\u00b2 side view (xz, y=0) @ 1302.94 nm"
+    },
+    {
+      "src": "assets/mode_femwell.png",
+      "caption": "femwell TE0 mode profile (700\u00d7220 SOI)"
+    },
+    {
+      "src": "assets/sparams_sax.png",
+      "caption": "sax circuit S21 notch (CMT)"
+    }
+  ],
+  "fields": {
+    "meta": {
+      "resonance_wl_nm": 1302.94,
+      "intrinsic_Q": 21907,
+      "mode_volume": 2.77,
+      "beam": {
+        "width_nm": 700.0,
+        "thickness_nm": 220.0
+      }
+    },
+    "images": [
+      {
+        "src": "assets/field_xy.png",
+        "plane": "xy",
+        "caption": "3D FDTD |E|\u00b2 top view (xy, z=0) @ 1302.94 nm",
+        "wl": 1302.94
+      },
+      {
+        "src": "assets/field_xz.png",
+        "plane": "xz",
+        "caption": "3D FDTD |E|\u00b2 side view (xz, y=0) @ 1302.94 nm",
+        "wl": 1302.94
+      }
+    ]
+  },
+  "links": [
+    {
+      "label": "Cavity fields (3D FDTD |E|\u00b2)",
+      "href": "fields.html"
+    },
+    {
+      "label": "Design exercises (inverse design)",
+      "href": "design_exercise.html"
+    },
+    {
+      "label": "Capability coverage (use cases)",
+      "href": "use_cases.html"
+    },
+    {
+      "label": "Allure test report",
+      "href": "allure/index.html"
+    },
+    {
+      "label": "Interactive panels",
+      "href": "dashboard.html"
+    },
+    {
+      "label": "VVUQ server",
+      "href": "https://vvuq.dirkenglund.org"
+    }
+  ]
+}

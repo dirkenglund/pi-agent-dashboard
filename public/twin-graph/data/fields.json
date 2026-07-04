@@ -1,0 +1,25 @@
+{
+  "meta": {
+    "resonance_wl_nm": 1302.94,
+    "intrinsic_Q": 21907,
+    "mode_volume": 2.77,
+    "beam": {
+      "width_nm": 700.0,
+      "thickness_nm": 220.0
+    }
+  },
+  "images": [
+    {
+      "src": "assets/field_xy.png",
+      "plane": "xy",
+      "caption": "3D FDTD |E|² top view (xy, z=0) @ 1302.94 nm",
+      "wl": 1302.94
+    },
+    {
+      "src": "assets/field_xz.png",
+      "plane": "xz",
+      "caption": "3D FDTD |E|² side view (xz, y=0) @ 1302.94 nm",
+      "wl": 1302.94
+    }
+  ]
+}

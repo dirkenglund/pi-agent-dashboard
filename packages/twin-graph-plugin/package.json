@@ -1,0 +1,42 @@
+{
+  "name": "@blackbelt-technology/twin-graph-plugin",
+  "version": "0.5.4",
+  "private": true,
+  "description": "Graph Explorer — embeds the pic-designer neo4j twin-explorer (cytoscape.js) as a full-page dashboard app.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/client.tsx",
+      "default": "./src/client.tsx"
+    },
+    "./client": {
+      "types": "./src/client.tsx",
+      "default": "./src/client.tsx"
+    }
+  },
+  "pi-dashboard-plugin": {
+    "id": "twin-graph",
+    "displayName": "Graph Explorer",
+    "priority": 100,
+    "client": "./src/client.tsx",
+    "claims": [
+      {
+        "slot": "shell-overlay-route",
+        "component": "TwinGraphView",
+        "path": "/twin-graph",
+        "depth": 2
+      },
+      {
+        "slot": "sidebar-folder-section",
+        "component": "TwinGraphFolderSection"
+      }
+    ]
+  },
+  "dependencies": {
+    "@blackbelt-technology/pi-dashboard-shared": "^0.5.4"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "wouter": "^3.9.0"
+  }
+}

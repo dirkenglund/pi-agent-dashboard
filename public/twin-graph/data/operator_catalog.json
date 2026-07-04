@@ -1,0 +1,120 @@
+{
+  "operators": {
+    "build_component": {
+      "fixed": {
+        "component": "ring_single"
+      },
+      "fn": "build_component",
+      "in_types": {
+        "settings.radius": "scalar"
+      },
+      "out_field": "gds_base64",
+      "out_type": "GDS",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "circuit_sparams": {
+      "fn": "circuit_sparams",
+      "in_types": {
+        "component": "settings"
+      },
+      "out_type": "S-matrix",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "coupler_cross_split": {
+      "fn": "coupler_cross_split",
+      "in_types": {
+        "length_um": "scalar"
+      },
+      "out_type": "scalar",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "drc_gds": {
+      "fn": "drc_gds",
+      "in_types": {
+        "gds_base64": "GDS"
+      },
+      "out_field": "clean",
+      "out_type": "bool",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "fdtd_confirm": {
+      "fn": "submit_fdtd",
+      "in_types": {
+        "sim_file": "settings"
+      },
+      "out_type": "S-matrix",
+      "runnable": true,
+      "solver": "fdtd"
+    },
+    "mode_solve": {
+      "fn": "mode_solve",
+      "in_types": {
+        "width_nm": "scalar"
+      },
+      "out_type": "scalar",
+      "runnable": true,
+      "solver": "femwell"
+    },
+    "optimize_ring_radius": {
+      "fn": "optimize_ring_radius",
+      "in_types": {
+        "target_fsr_nm": "scalar"
+      },
+      "out_field": "x_opt",
+      "out_type": "scalar",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "ring_drop_spectrum": {
+      "fixed": {
+        "component": "ring_single"
+      },
+      "fn": "gfsweep",
+      "in_types": {
+        "value": "scalar"
+      },
+      "out_field": "metric_at_value",
+      "out_type": "spectrum",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "ring_fsr_nm": {
+      "fn": "ring_fsr_nm",
+      "in_types": {
+        "radius_um": "scalar"
+      },
+      "out_type": "scalar",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "sparams": {
+      "fn": "sparams",
+      "in_types": {
+        "neff": "scalar"
+      },
+      "out_type": "S-matrix",
+      "runnable": true,
+      "solver": "sax"
+    },
+    "symbolic_law": {
+      "fn": null,
+      "in_types": {},
+      "out_type": "scalar",
+      "runnable": true,
+      "solver": "symbolic"
+    }
+  },
+  "wire_types": [
+    "scalar",
+    "settings",
+    "GDS",
+    "netlist",
+    "spectrum",
+    "S-matrix",
+    "bool"
+  ]
+}

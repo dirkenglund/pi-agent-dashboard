@@ -1,0 +1,21 @@
+/* Fleet panel: two columns (agents+transcript | filesystem). Lives in .wf-overlay. */
+#fleetBody { height: 100%; overflow: hidden; }
+.fleet-wrap { display: flex; gap: 14px; height: 100%; min-height: 0; }
+.fleet-col { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.fleet-col h4 { margin: 8px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut); }
+.fleet-tree, .fleet-messages, .fs-tree { overflow: auto; border: 1px solid var(--grid); border-radius: 6px; padding: 6px; background: var(--panel); }
+.fleet-tree { flex: 0 0 auto; max-height: 38%; }
+.fleet-messages { flex: 1; min-height: 0; font-size: 12px; }
+.fleet-session { padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 12.5px; }
+.fleet-session:hover { background: var(--hov); }
+.fleet-children { margin-left: 14px; border-left: 1px solid var(--grid); padding-left: 6px; }
+.fleet-agent { color: var(--acc); font-weight: 600; }
+.fleet-msg { padding: 4px 6px; border-bottom: 1px solid var(--grid); white-space: pre-wrap; }
+.fleet-role { color: var(--mut); text-transform: uppercase; font-size: 10px; margin-right: 6px; }
+.fleet-empty { color: var(--mut); font-style: italic; padding: 8px; font-size: 12px; }
+.fs-tree { flex: 0 0 auto; max-height: 45%; }
+.fs-entry { padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 12.5px; font-family: ui-monospace, Menlo, monospace; }
+.fs-entry:hover { background: var(--hov); }
+.fs-path { color: var(--mut); font-family: ui-monospace, monospace; font-size: 11px; }
+.fs-file { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--grid); border-radius: 6px; padding: 8px; background: var(--panel); font-size: 11.5px; white-space: pre; }
+#fleet-refresh { background: transparent; border: 1px solid var(--grid); color: var(--mut); border-radius: 4px; cursor: pointer; font-size: 11px; }
