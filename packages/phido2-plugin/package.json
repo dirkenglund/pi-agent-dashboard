@@ -1,0 +1,47 @@
+{
+  "name": "@blackbelt-technology/phido2-plugin",
+  "version": "0.5.4",
+  "private": true,
+  "description": "PIC Designer — runs the phido2 spec-driven photonic designer (uv-isolated CLI) from the dashboard and shows real stdout.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/client.tsx",
+      "default": "./src/client.tsx"
+    },
+    "./client": {
+      "types": "./src/client.tsx",
+      "default": "./src/client.tsx"
+    },
+    "./server": {
+      "types": "./src/server/index.ts",
+      "default": "./src/server/index.ts"
+    }
+  },
+  "pi-dashboard-plugin": {
+    "id": "phido2",
+    "displayName": "PIC Designer",
+    "priority": 100,
+    "client": "./src/client.tsx",
+    "server": "./src/server/index.ts",
+    "claims": [
+      {
+        "slot": "shell-overlay-route",
+        "component": "Phido2View",
+        "path": "/phido2",
+        "depth": 2
+      },
+      {
+        "slot": "sidebar-folder-section",
+        "component": "Phido2FolderSection"
+      }
+    ]
+  },
+  "dependencies": {
+    "@blackbelt-technology/pi-dashboard-shared": "^0.5.4"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "wouter": "^3.9.0"
+  }
+}

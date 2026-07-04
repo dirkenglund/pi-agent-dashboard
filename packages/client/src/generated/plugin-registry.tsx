@@ -4,6 +4,7 @@ import { FolderAutomationSection, AutomationBoard, AutomationRunMonitor, Automat
 import { SessionFlowActionsClaim, shouldRenderFlowsSubcard, FlowDashboardClaim, FlowYamlPreviewClaim, isFlowYamlPreviewActive, FlowWriteToolRenderer, FlowAgentsToolRenderer, FlowsSettings } from "@blackbelt-technology/pi-dashboard-flows-plugin";
 import { GoalChip, hasGoal, GoalControl, FolderGoalsSection, GoalsBoardClaim, GoalDetailClaim, GoalPluginSettings } from "@blackbelt-technology/pi-dashboard-goal-plugin";
 import { FolderKbSection, KbSettingsClaim } from "@blackbelt-technology/pi-dashboard-kb-plugin";
+import { Phido2View, Phido2FolderSection } from "@blackbelt-technology/phido2-plugin";
 import { BuiltInRolesSettings } from "@blackbelt-technology/pi-dashboard-roles-plugin";
 import { SubagentsSettings, SubagentPopoutClaim } from "@blackbelt-technology/pi-dashboard-subagents-plugin";
 import { TwinGraphView, TwinGraphFolderSection } from "@blackbelt-technology/twin-graph-plugin";
@@ -202,6 +203,31 @@ export const PLUGIN_REGISTRY: RegistryEntry[] = [
   },
   {
     manifest: {
+        "id": "phido2",
+        "displayName": "PIC Designer",
+        "priority": 100,
+        "claims": [
+            {
+                "slot": "shell-overlay-route",
+                "component": "Phido2View",
+                "path": "/phido2",
+                "depth": 2
+            },
+            {
+                "slot": "sidebar-folder-section",
+                "component": "Phido2FolderSection"
+            }
+        ],
+        "client": "./src/client.tsx",
+        "server": "./src/server/index.ts"
+    },
+    claims: [
+      { pluginId: "phido2", priority: 100, slot: "shell-overlay-route", path: "/phido2", depth: 2, Component: Phido2View },
+      { pluginId: "phido2", priority: 100, slot: "sidebar-folder-section", Component: Phido2FolderSection },
+    ],
+  },
+  {
+    manifest: {
         "id": "roles",
         "displayName": "Roles",
         "priority": 100,
@@ -322,4 +348,4 @@ export const PLUGIN_REGISTRY: RegistryEntry[] = [
   },
 ];
 
-export const PLUGIN_REGISTRY_HASH = "e577ac19035b6a6f47dc8ffcfbf0c89985e5b0a59574223c823b6589f6293ca8";
+export const PLUGIN_REGISTRY_HASH = "83abd8bfcd52e4ee137b971536825fcdbf544dbba7965dcb5f55c7de902cbd63";
