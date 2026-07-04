@@ -14,6 +14,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import type { FolderDescriptor } from "@blackbelt-technology/pi-dashboard-shared/dashboard-plugin/slot-props.js";
+import { CollabRoom } from "./CollabRoom.js";
 
 interface RunResult {
   ok: boolean;
@@ -40,6 +41,7 @@ export function Phido2View({
   params?: Record<string, string>;
   onBack?: () => void;
 }): React.ReactElement {
+  const [mode, setMode] = useState<"room" | "runner">("room");
   const [commands, setCommands] = useState<string[]>(DEFAULT_COMMANDS);
   const [command, setCommand] = useState<string>("technologies");
   const [running, setRunning] = useState(false);
@@ -111,48 +113,73 @@ export function Phido2View({
         <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
           PIC Designer · phido2
         </span>
-        <span className="flex-1" />
-        <label className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
-          <span>uv run pic-designer</span>
-          <select
-            data-testid="phido2-command"
-            value={command}
-            onChange={(e) => setCommand(e.target.value)}
+        {(["room", "runner"] as const).map((m) => (
+          <button
+            key={m}
+            data-testid={`phido2-tab-${m}`}
+            onClick={() => setMode(m)}
             style={{
-              background: "var(--bg-secondary)",
-              color: "var(--text-primary)",
-              border: "1px solid var(--border-primary)",
-              borderRadius: 4,
-              padding: "2px 4px",
-              fontSize: 12,
+              fontSize: 12, padding: "3px 10px", borderRadius: 5, cursor: "pointer",
+              border: `1px solid ${mode === m ? "#9775fa" : "var(--border-primary)"}`,
+              background: mode === m ? "color-mix(in srgb, #9775fa 18%, transparent)" : "transparent",
+              color: mode === m ? "var(--text-primary)" : "var(--text-tertiary)",
             }}
           >
-            {commands.map((c) => (
-              <option key={c} value={c}>
-                {c === "help" ? "--help" : c}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          onClick={run}
-          disabled={running}
-          data-testid="phido2-run"
-          style={{
-            fontSize: 12,
-            padding: "3px 12px",
-            borderRadius: 4,
-            border: "1px solid var(--border-primary)",
-            background: running ? "var(--bg-secondary)" : "#b52a1e",
-            color: running ? "var(--text-tertiary)" : "#fff",
-            cursor: running ? "default" : "pointer",
-          }}
-        >
-          {running ? "Running…" : "▶ Run phido2"}
-        </button>
+            {m === "room" ? "Design Room" : "Runner"}
+          </button>
+        ))}
+        <span className="flex-1" />
+        {mode === "runner" && (
+          <>
+            <label className="text-xs flex items-center gap-1" style={{ color: "var(--text-tertiary)" }}>
+              <span>uv run pic-designer</span>
+              <select
+                data-testid="phido2-command"
+                value={command}
+                onChange={(e) => setCommand(e.target.value)}
+                style={{
+                  background: "var(--bg-secondary)",
+                  color: "var(--text-primary)",
+                  border: "1px solid var(--border-primary)",
+                  borderRadius: 4,
+                  padding: "2px 4px",
+                  fontSize: 12,
+                }}
+              >
+                {commands.map((c) => (
+                  <option key={c} value={c}>
+                    {c === "help" ? "--help" : c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              onClick={run}
+              disabled={running}
+              data-testid="phido2-run"
+              style={{
+                fontSize: 12,
+                padding: "3px 12px",
+                borderRadius: 4,
+                border: "1px solid var(--border-primary)",
+                background: running ? "var(--bg-secondary)" : "#b52a1e",
+                color: running ? "var(--text-tertiary)" : "#fff",
+                cursor: running ? "default" : "pointer",
+              }}
+            >
+              {running ? "Running…" : "▶ Run phido2"}
+            </button>
+          </>
+        )}
       </div>
 
-      <div className="flex-1 overflow-auto" style={{ background: "var(--bg-primary)" }}>
+      {mode === "room" && (
+        <div className="flex-1 overflow-hidden">
+          <CollabRoom />
+        </div>
+      )}
+
+      <div className="flex-1 overflow-auto" style={{ background: "var(--bg-primary)", display: mode === "runner" ? undefined : "none" }}>
         {!result && !running && (
           <div className="p-4 text-sm" style={{ color: "var(--text-tertiary)" }}>
             Pick a command and press <b>Run phido2</b>. It shells out to the uv-isolated

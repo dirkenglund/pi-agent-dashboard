@@ -152,12 +152,167 @@ function runPhido2(command: string): Promise<RunResult> {
   });
 }
 
+// ── Shared "Design Room" (multi-user + agent collaboration) ──────────────────
+// In-memory, process-wide. The 4 designers + the phido2 agent all read/write the
+// SAME transceiver spec + activity feed. Clients poll GET /api/phido2/room to
+// sync; presence entries expire after PRESENCE_TTL_MS of silence.
+//
+// This is the authoring surface the usability test found missing: instead of a
+// read-only CLI runner, the room lets several people co-edit one spec and pull
+// the agent (the real pic-designer CLI) into the conversation.
+
+interface DesignSpec {
+  title: string;
+  channels: number;
+  modulation: string;
+  lineRateGbps: number;
+  grid: string;
+  pdk: string;
+  notes: string;
+}
+interface FeedItem {
+  id: number;
+  ts: number;
+  role: "user" | "agent" | "system";
+  author: string;
+  color?: string;
+  text: string;
+}
+interface Presence {
+  id: string;
+  name: string;
+  color: string;
+  ts: number;
+}
+
+const PRESENCE_TTL_MS = 12_000;
+
+const room: { spec: DesignSpec; feed: FeedItem[]; presence: Map<string, Presence>; seq: number } = {
+  spec: {
+    // Seeded with the goal the usability test handed every designer.
+    title: "4-channel PAM4 transceiver",
+    channels: 4,
+    modulation: "PAM4",
+    lineRateGbps: 40,
+    grid: "ITU-T G.694.1 DWDM (100 GHz)",
+    pdk: "",
+    notes: "",
+  },
+  feed: [],
+  presence: new Map(),
+  seq: 0,
+};
+
+function pushFeed(item: Omit<FeedItem, "id" | "ts">): FeedItem {
+  const f: FeedItem = { ...item, id: ++room.seq, ts: Date.now() };
+  room.feed.push(f);
+  if (room.feed.length > 200) room.feed.splice(0, room.feed.length - 200);
+  return f;
+}
+
+function livePresence(): Presence[] {
+  const cutoff = Date.now() - PRESENCE_TTL_MS;
+  const live: Presence[] = [];
+  for (const [id, p] of room.presence) {
+    if (p.ts >= cutoff) live.push(p);
+    else room.presence.delete(id);
+  }
+  return live.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Condense phido2 CLI output into a short agent message for the shared feed. */
+function summarizeForFeed(command: string, r: { ok: boolean; code: number | null; stdout: string; stderr: string; durationMs: number }): string {
+  const head = `ran \`pic-designer ${command === "help" ? "--help" : command}\` → ${r.ok ? "OK" : `exit ${r.code}`} (${r.durationMs} ms)`;
+  const body = (r.stdout || r.stderr || "").trim();
+  const lines = body.split("\n").slice(0, 14).join("\n");
+  return `${head}\n${lines}${body.split("\n").length > 14 ? "\n…" : ""}`;
+}
+
 export default async function registerPlugin(ctx: ServerPluginContext): Promise<void> {
   // List the allowed commands (drives the client dropdown; single source here).
   ctx.fastify.get("/api/phido2/commands", async () => ({
     commands: Object.keys(ALLOWED),
     cwd: phido2Dir(),
   }));
+
+  // ── Design Room: shared read ──────────────────────────────────────────────
+  ctx.fastify.get("/api/phido2/room", async () => ({
+    spec: room.spec,
+    feed: room.feed,
+    presence: livePresence(),
+    seq: room.seq,
+    now: Date.now(),
+  }));
+
+  // Presence heartbeat — who is in the room right now.
+  ctx.fastify.post("/api/phido2/room/presence", async (request) => {
+    const b = (request.body ?? {}) as { id?: string; name?: string; color?: string };
+    if (typeof b.id === "string" && b.id) {
+      const existed = room.presence.has(b.id);
+      room.presence.set(b.id, {
+        id: b.id,
+        name: typeof b.name === "string" ? b.name.slice(0, 40) : b.id.slice(0, 8),
+        color: typeof b.color === "string" ? b.color : "#3bc9db",
+        ts: Date.now(),
+      });
+      if (!existed) {
+        pushFeed({ role: "system", author: "room", text: `${room.presence.get(b.id)!.name} joined` });
+      }
+    }
+    return { presence: livePresence(), seq: room.seq };
+  });
+
+  // Co-edit the shared spec.
+  ctx.fastify.post("/api/phido2/room/spec", async (request) => {
+    const b = (request.body ?? {}) as { patch?: Partial<DesignSpec>; author?: string; color?: string };
+    const patch = (b.patch ?? {}) as Partial<DesignSpec>;
+    const allowed: (keyof DesignSpec)[] = ["title", "channels", "modulation", "lineRateGbps", "grid", "pdk", "notes"];
+    const changed: string[] = [];
+    for (const k of allowed) {
+      if (patch[k] !== undefined && patch[k] !== (room.spec as Record<string, unknown>)[k]) {
+        (room.spec as Record<string, unknown>)[k] = patch[k];
+        changed.push(k);
+      }
+    }
+    if (changed.length) {
+      pushFeed({
+        role: "user",
+        author: (b.author || "someone").slice(0, 40),
+        color: b.color,
+        text: `edited ${changed.join(", ")}`,
+      });
+    }
+    return { spec: room.spec, seq: room.seq };
+  });
+
+  // Post a chat message into the shared feed.
+  ctx.fastify.post("/api/phido2/room/message", async (request) => {
+    const b = (request.body ?? {}) as { author?: string; text?: string; color?: string; role?: string };
+    const text = typeof b.text === "string" ? b.text.trim().slice(0, 2000) : "";
+    if (!text) return { ok: false, seq: room.seq };
+    pushFeed({
+      role: b.role === "agent" ? "agent" : "user",
+      author: (b.author || "someone").slice(0, 40),
+      color: b.color,
+      text,
+    });
+    return { ok: true, seq: room.seq };
+  });
+
+  // Invite the AGENT into the room: run a real pic-designer command and post its
+  // (summarized) output into the shared feed for everyone. The agent = phido2.
+  ctx.fastify.post("/api/phido2/room/agent", async (request, reply) => {
+    const b = (request.body ?? {}) as { command?: unknown; author?: string };
+    const command = typeof b.command === "string" ? b.command : "";
+    if (!Object.prototype.hasOwnProperty.call(ALLOWED, command)) {
+      reply.code(400);
+      return { ok: false, error: `unknown command "${command}"; allowed: ${Object.keys(ALLOWED).join(", ")}` };
+    }
+    pushFeed({ role: "system", author: "room", text: `${(b.author || "someone").slice(0, 40)} asked the phido2 agent to run \`${command}\`` });
+    const r = await runPhido2(command);
+    const item = pushFeed({ role: "agent", author: "phido2 agent", color: "#9775fa", text: summarizeForFeed(command, r) });
+    return { ok: r.ok, item, seq: room.seq };
+  });
 
   ctx.fastify.post("/api/phido2/run", async (request, reply) => {
     const body = (request.body ?? {}) as { command?: unknown };
@@ -175,5 +330,5 @@ export default async function registerPlugin(ctx: ServerPluginContext): Promise<
     return result;
   });
 
-  ctx.logger.info("phido2 server entry ready (POST /api/phido2/run)");
+  ctx.logger.info("phido2 server entry ready (POST /api/phido2/run + Design Room /api/phido2/room/*)");
 }
