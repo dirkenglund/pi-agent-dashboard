@@ -94,24 +94,32 @@ export function Phido2View({
       .filter(Boolean)
       .join("");
 
+  // Self-contained "twin console" palette so the app looks the same regardless
+  // of the host dashboard's light/dark theme (matches the Design Room + report).
+  const T = {
+    bg: "#14161f", chrome: "#10121a", line: "#28304a", line2: "#333d5c",
+    ink: "#e6eaf3", muted: "#8a94ad", faint: "#586178", agent: "#9775fa",
+    mono: "ui-monospace, 'SF Mono', Menlo, monospace",
+  };
+
   return (
-    <div className="flex flex-col h-full overflow-hidden" data-testid="phido2-page">
+    <div className="flex flex-col h-full overflow-hidden" data-testid="phido2-page" style={{ background: T.bg, color: T.ink }}>
       <div
         className="px-3 py-2 border-b flex items-center gap-2 flex-shrink-0"
-        style={{ borderColor: "var(--border-primary)", background: "var(--bg-primary)" }}
+        style={{ borderColor: T.line, background: T.chrome }}
       >
         {onBack && (
           <button
             onClick={onBack}
             title="Back"
             data-testid="phido2-back"
-            style={{ color: "var(--text-tertiary)", fontSize: 18, lineHeight: 1 }}
+            style={{ color: T.muted, fontSize: 18, lineHeight: 1, background: "transparent", border: "none", cursor: "pointer" }}
           >
             ←
           </button>
         )}
-        <span className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-          PIC Designer · phido2
+        <span style={{ fontFamily: T.mono, fontSize: 12.5, color: T.ink }}>
+          <span style={{ color: T.faint }}>◇ </span>PIC Designer <span style={{ color: T.faint }}>· phido2</span>
         </span>
         {(["room", "runner"] as const).map((m) => (
           <button
@@ -120,9 +128,9 @@ export function Phido2View({
             onClick={() => setMode(m)}
             style={{
               fontSize: 12, padding: "3px 10px", borderRadius: 5, cursor: "pointer",
-              border: `1px solid ${mode === m ? "#9775fa" : "var(--border-primary)"}`,
-              background: mode === m ? "color-mix(in srgb, #9775fa 18%, transparent)" : "transparent",
-              color: mode === m ? "var(--text-primary)" : "var(--text-tertiary)",
+              border: `1px solid ${mode === m ? T.agent : T.line2}`,
+              background: mode === m ? "color-mix(in srgb, #9775fa 22%, transparent)" : "transparent",
+              color: mode === m ? T.ink : T.muted,
             }}
           >
             {m === "room" ? "Design Room" : "Runner"}
@@ -179,9 +187,9 @@ export function Phido2View({
         </div>
       )}
 
-      <div className="flex-1 overflow-auto" style={{ background: "var(--bg-primary)", display: mode === "runner" ? undefined : "none" }}>
+      <div className="flex-1 overflow-auto" style={{ background: T.bg, color: T.ink, display: mode === "runner" ? undefined : "none" }}>
         {!result && !running && (
-          <div className="p-4 text-sm" style={{ color: "var(--text-tertiary)" }}>
+          <div className="p-4 text-sm" style={{ color: T.muted }}>
             Pick a command and press <b>Run phido2</b>. It shells out to the uv-isolated
             <code style={{ margin: "0 4px" }}>pic-designer</code> CLI
             {cwd ? (

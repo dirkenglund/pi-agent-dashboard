@@ -248,16 +248,14 @@ export default async function registerPlugin(ctx: ServerPluginContext): Promise<
   ctx.fastify.post("/api/phido2/room/presence", async (request) => {
     const b = (request.body ?? {}) as { id?: string; name?: string; color?: string };
     if (typeof b.id === "string" && b.id) {
-      const existed = room.presence.has(b.id);
+      // Presence is a live roster (see the chips); we deliberately do NOT push a
+      // feed item on join — that turned the feed into join-spam under load.
       room.presence.set(b.id, {
         id: b.id,
         name: typeof b.name === "string" ? b.name.slice(0, 40) : b.id.slice(0, 8),
         color: typeof b.color === "string" ? b.color : "#3bc9db",
         ts: Date.now(),
       });
-      if (!existed) {
-        pushFeed({ role: "system", author: "room", text: `${room.presence.get(b.id)!.name} joined` });
-      }
     }
     return { presence: livePresence(), seq: room.seq };
   });
