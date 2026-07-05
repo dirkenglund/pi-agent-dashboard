@@ -293,7 +293,8 @@ export const PLUGIN_REGISTRY: RegistryEntry[] = [
                 "component": "TwinGraphFolderSection"
             }
         ],
-        "client": "./src/client.tsx"
+        "client": "./src/client.tsx",
+        "server": "./src/server/index.ts"
     },
     claims: [
       { pluginId: "twin-graph", priority: 100, slot: "shell-overlay-route", path: "/twin-graph", depth: 2, Component: TwinGraphView },

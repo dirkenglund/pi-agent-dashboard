@@ -12,6 +12,10 @@
     "./client": {
       "types": "./src/client.tsx",
       "default": "./src/client.tsx"
+    },
+    "./server": {
+      "types": "./src/server/index.ts",
+      "default": "./src/server/index.ts"
     }
   },
   "pi-dashboard-plugin": {
@@ -19,6 +23,7 @@
     "displayName": "Graph Explorer",
     "priority": 100,
     "client": "./src/client.tsx",
+    "server": "./src/server/index.ts",
     "claims": [
       {
         "slot": "shell-overlay-route",

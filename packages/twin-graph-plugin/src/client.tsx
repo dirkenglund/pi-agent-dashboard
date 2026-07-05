@@ -2,39 +2,26 @@
  * Graph Explorer plugin — client entry.
  *
  * Embeds the pic-designer *twin explorer* (a cytoscape.js graph of a photonic-
- * design "twin": system / subsystem / parameter / requirement / operator nodes)
- * as a first-class full-page dashboard app.
+ * design "twin") as a first-class full-page dashboard app, and pairs it with an
+ * "Ask the twin" chat: a Claude conversation grounded in THIS twin's graph. The
+ * two are linked — click a node and it drops into the prompt as focus.
  *
- * The explorer is a self-contained vanilla-JS single-page app that lives, byte-
- * for-byte unchanged, under `public/twin-graph/` (copied from the pic-designer
- * repo's `design/viz/`). Its whole UI is driven by one global entry point,
- * `ExplorerApp.mount(config, data)`, and `index.html` already falls back to the
- * static bundle (`config.json` + `data/twin.json`) when no `/api/bundle` server
- * is reachable — so it needs neither neo4j nor Flask at runtime.
- *
- * We host that standalone SPA in a same-origin <iframe>. The iframe is the
- * correct isolation boundary between a vanilla-JS SPA (its own global CSS,
- * `ExplorerApp` global, CDN <script> tags) and this React shell — it is not a
- * "random iframe" but the plugin's full-page view hosting our untouched
- * cytoscape logic. The only glue here is: the mount point (a shell-overlay-route
- * claim), the asset path (`/twin-graph/index.html`), and a best-effort theme
- * hand-off (this file), per the embed brief.
+ * The explorer itself is a self-contained vanilla-JS SPA under `public/twin-graph/`
+ * (copied byte-for-byte from the pic-designer repo), hosted in a same-origin
+ * <iframe>. It exposes `window.__twin.cy` (the live cytoscape instance), which we
+ * hook from the parent to wire node clicks into the chat — no edit to the
+ * explorer's code.
  *
  * Claims (see package.json `pi-dashboard-plugin`):
- *   - `shell-overlay-route` at global path `/twin-graph`  → TwinGraphView
- *   - `sidebar-folder-section` (discoverable entry button) → TwinGraphFolderSection
+ *   - `shell-overlay-route` at `/twin-graph`  → TwinGraphView   (+ server: /api/twin-graph/ask)
+ *   - `sidebar-folder-section`                → TwinGraphFolderSection
  */
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { FolderDescriptor } from "@blackbelt-technology/pi-dashboard-shared/dashboard-plugin/slot-props.js";
 
-/** Root path of the bundled static explorer (served from `public/twin-graph/`). */
 const EXPLORER_URL = "/twin-graph/index.html";
 
-/**
- * Read the dashboard shell's resolved light/dark theme. pi-dashboard toggles a
- * `dark` class (Tailwind darkMode) and/or a `data-theme` attribute on <html>.
- */
 function shellTheme(): "dark" | "light" {
   const el = document.documentElement;
   const attr = el.getAttribute("data-theme");
@@ -43,11 +30,131 @@ function shellTheme(): "dark" | "light" {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-/**
- * TwinGraphView — the `shell-overlay-route` claim for `/twin-graph`.
- * Renders the explorer iframe full-bleed under a thin dashboard-styled header.
- * `onBack` is supplied by the shell's overlay router.
- */
+interface FocusNode { id: string; label: string; type: string }
+interface ChatMsg { role: "user" | "twin"; text: string; focus?: string }
+
+const CHAT_CSS = `
+.twinchat{--bg:#14161f;--bg2:#1a1d2b;--panel:#171b28;--chrome:#10121a;--line:#28304a;--line2:#333d5c;
+  --ink:#e6eaf3;--muted:#8a94ad;--faint:#586178;--sub:#3bc9db;--param:#ff922b;--twin:#9775fa;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  width:400px;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);
+  border-left:1px solid var(--line);font-family:var(--sans);}
+.twinchat *{box-sizing:border-box;}
+.twinchat .hd{padding:10px 13px;border-bottom:1px solid var(--line);background:var(--chrome);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
+  display:flex;align-items:center;gap:7px;}
+.twinchat .hd .dot{width:7px;height:7px;border-radius:50%;background:var(--twin);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--twin) 24%,transparent);}
+.twinchat .hd b{color:var(--ink);font-family:var(--sans);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px;}
+.twinchat .feed{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:11px;}
+.twinchat .empty{color:var(--faint);font-size:12.5px;line-height:1.6;}
+.twinchat .empty code{font-family:var(--mono);color:var(--sub);}
+.twinchat .m{font-size:13px;line-height:1.55;}
+.twinchat .m.user{align-self:flex-end;max-width:88%;background:color-mix(in srgb,var(--sub) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--sub) 35%,var(--line));border-radius:9px 9px 3px 9px;padding:7px 10px;}
+.twinchat .m.twin{align-self:flex-start;max-width:92%;background:var(--panel);border:1px solid var(--line2);
+  border-radius:9px 9px 9px 3px;padding:8px 11px;}
+.twinchat .m .who{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px;}
+.twinchat .m.twin .who{color:var(--twin);}
+.twinchat .m.user .who{color:var(--sub);text-align:right;}
+.twinchat .m .foc{font-family:var(--mono);font-size:10px;color:var(--faint);margin-bottom:2px;}
+.twinchat .composer{border-top:1px solid var(--line);padding:10px;background:var(--chrome);}
+.twinchat .focchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+  color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:2px 4px 2px 8px;margin-bottom:7px;}
+.twinchat .focchip .x{cursor:pointer;color:var(--faint);border:none;background:transparent;font-size:13px;line-height:1;padding:0 3px;}
+.twinchat .focchip .kd{width:7px;height:7px;border-radius:2px;}
+.twinchat .row{display:flex;gap:8px;align-items:flex-end;}
+.twinchat textarea{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;
+  padding:7px 9px;font-size:12.5px;font-family:var(--sans);resize:none;min-height:38px;max-height:120px;}
+.twinchat textarea:focus{outline:none;border-color:var(--sub);box-shadow:0 0 0 3px color-mix(in srgb,var(--sub) 20%,transparent);}
+.twinchat .send{background:var(--twin);color:#0e0a1f;border:1px solid var(--twin);border-radius:7px;
+  padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.twinchat .send:disabled{background:var(--panel);color:var(--faint);border-color:var(--line2);cursor:default;}
+.twinchat .hint{font-family:var(--mono);font-size:9.5px;color:var(--faint);margin-top:6px;}
+`;
+
+const TYPE_COLOR: Record<string, string> = {
+  system: "#4dabf7", subsystem: "#3bc9db", parameter: "#ff922b", model_run: "#9775fa",
+  requirement: "#9aa4bd", artifact: "#f59f00", test: "#9aa4bd", vvuq: "#9aa4bd",
+  literature: "#f06595", design_exercise: "#4dabf7",
+};
+
+function TwinChat({ focus, onClearFocus }: { focus: FocusNode | null; onClearFocus: () => void }): React.ReactElement {
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const feedRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
+  }, [msgs.length, busy]);
+
+  const ask = useCallback(async () => {
+    const q = input.trim();
+    if (!q || busy) return;
+    const focusLabel = focus?.label;
+    setInput("");
+    setMsgs((m) => [...m, { role: "user", text: q, focus: focusLabel }]);
+    setBusy(true);
+    try {
+      const res = await fetch("/api/twin-graph/ask", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: q, focus: focusLabel }),
+      });
+      const data = (await res.json()) as { ok: boolean; answer?: string; error?: string };
+      setMsgs((m) => [...m, { role: "twin", text: data.ok ? (data.answer || "(no answer)") : `⚠ ${data.error || "request failed"}` }]);
+    } catch (e) {
+      setMsgs((m) => [...m, { role: "twin", text: `⚠ ${e instanceof Error ? e.message : String(e)}` }]);
+    } finally {
+      setBusy(false);
+    }
+  }, [input, busy, focus]);
+
+  return (
+    <div className="twinchat" data-testid="twin-chat">
+      <style>{CHAT_CSS}</style>
+      <div className="hd"><span className="dot" /><b>Ask the twin</b><span style={{ flex: 1 }} />grounded in the graph</div>
+      <div className="feed" ref={feedRef}>
+        {msgs.length === 0 && (
+          <div className="empty">
+            Ask about this photonic-design twin — its cavity, the loaded-Q failure, requirements, or any node.
+            <br /><br />Tip: click a node in the graph to <b>focus</b> it, then ask “why does this fail?”.
+          </div>
+        )}
+        {msgs.map((m, i) => (
+          <div key={i} className={`m ${m.role}`} data-testid={`twin-msg-${m.role}`}>
+            <div className="who">{m.role === "twin" ? "🤖 twin" : "you"}</div>
+            {m.focus && <div className="foc">◈ {m.focus}</div>}
+            <div>{m.text}</div>
+          </div>
+        ))}
+        {busy && <div className="m twin"><div className="who">🤖 twin</div><div style={{ color: "var(--muted)" }}>thinking…</div></div>}
+      </div>
+      <div className="composer">
+        {focus && (
+          <span className="focchip" data-testid="twin-focus">
+            <span className="kd" style={{ background: TYPE_COLOR[focus.type] || "#8a94ad" }} />
+            {focus.label}
+            <button className="x" title="clear focus" onClick={onClearFocus}>×</button>
+          </span>
+        )}
+        <div className="row">
+          <textarea
+            data-testid="twin-chat-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } }}
+            placeholder={focus ? `Ask about ${focus.label}…` : "Ask about the twin…"}
+          />
+          <button className="send" data-testid="twin-chat-send" onClick={ask} disabled={busy}>{busy ? "…" : "Ask"}</button>
+        </div>
+        <div className="hint">Enter to send · Claude, grounded in the twin graph</div>
+      </div>
+    </div>
+  );
+}
+
 export function TwinGraphView({
   onBack,
 }: {
@@ -55,85 +162,96 @@ export function TwinGraphView({
   onBack?: () => void;
 }): React.ReactElement {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [chatOpen, setChatOpen] = useState(true);
+  const [focus, setFocus] = useState<FocusNode | null>(null);
+  const boundRef = useRef(false);
 
-  // Best-effort theme hand-off: the iframe is same-origin, so once it loads we
-  // can align its theme with the shell without editing the explorer's code. The
-  // explorer reads `localStorage.theme` + `<html data-theme>` at boot, so we set
-  // both, then reload if the initial paint used the other theme.
+  // Theme hand-off + node-click bridge. The iframe is same-origin and exposes
+  // `window.__twin.cy`; we poll for it (mount is async) then bind node taps so a
+  // click in the graph focuses that node in the chat. No edit to the explorer.
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
-    const apply = () => {
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const onLoad = () => {
+      boundRef.current = false;
       try {
+        const win = iframe.contentWindow as (Window & { __twin?: { cy?: unknown } }) | null;
         const doc = iframe.contentDocument;
-        const win = iframe.contentWindow;
-        if (!doc || !win) return;
-        const theme = shellTheme();
-        win.localStorage.setItem("theme", theme);
-        if (doc.documentElement.dataset.theme !== theme) {
-          doc.documentElement.dataset.theme = theme;
+        if (win && doc) {
+          const theme = shellTheme();
+          win.localStorage.setItem("theme", theme);
+          if (doc.documentElement.dataset.theme !== theme) doc.documentElement.dataset.theme = theme;
         }
-      } catch {
-        // Cross-origin or not-yet-ready — explorer keeps its own theme toggle.
-      }
+      } catch { /* not ready */ }
+      // poll for cytoscape and bind
+      let tries = 0;
+      timer = setInterval(() => {
+        tries++;
+        try {
+          const win = iframe.contentWindow as (Window & { __twin?: { cy?: any } }) | null;
+          const cy = win?.__twin?.cy;
+          if (cy && !boundRef.current) {
+            boundRef.current = true;
+            cy.on("tap", "node", (evt: any) => {
+              const d = evt.target?.data?.() ?? {};
+              setFocus({ id: String(d.id ?? ""), label: String(d.label ?? d.id ?? "node"), type: String(d.type ?? "node") });
+              setChatOpen(true);
+            });
+            if (timer) { clearInterval(timer); timer = null; }
+          }
+        } catch { /* keep polling */ }
+        if (tries > 40 && timer) { clearInterval(timer); timer = null; }
+      }, 300);
     };
-    iframe.addEventListener("load", apply);
-    return () => iframe.removeEventListener("load", apply);
+
+    iframe.addEventListener("load", onLoad);
+    return () => { iframe.removeEventListener("load", onLoad); if (timer) clearInterval(timer); };
   }, []);
 
   return (
     <div className="flex flex-col h-full overflow-hidden" data-testid="twin-graph-page">
       <div
         className="px-3 py-2 border-b flex items-center gap-2 flex-shrink-0"
-        style={{
-          borderColor: "var(--border-primary)",
-          background: "var(--bg-primary)",
-        }}
+        style={{ borderColor: "var(--border-primary)", background: "var(--bg-primary)" }}
       >
         {onBack && (
-          <button
-            onClick={onBack}
-            title="Back"
-            data-testid="twin-graph-back"
-            style={{ color: "var(--text-tertiary)", fontSize: 18, lineHeight: 1 }}
-          >
-            ←
-          </button>
+          <button onClick={onBack} title="Back" data-testid="twin-graph-back"
+            style={{ color: "var(--text-tertiary)", fontSize: 18, lineHeight: 1, background: "transparent", border: "none", cursor: "pointer" }}>←</button>
         )}
-        <span
-          className="text-sm font-medium flex-1 truncate"
-          style={{ color: "var(--text-primary)" }}
-        >
+        <span className="text-sm font-medium flex-1 truncate" style={{ color: "var(--text-primary)" }}>
           Graph Explorer · photonic-design twin
         </span>
-        <a
-          href={EXPLORER_URL}
-          target="_blank"
-          rel="noreferrer"
-          title="Open in a new tab"
-          data-testid="twin-graph-popout"
-          style={{ color: "var(--text-tertiary)", fontSize: 12 }}
+        <button
+          data-testid="twin-graph-chat-toggle"
+          onClick={() => setChatOpen((v) => !v)}
+          style={{
+            fontSize: 12, padding: "3px 11px", borderRadius: 6, cursor: "pointer",
+            border: `1px solid ${chatOpen ? "#9775fa" : "var(--border-primary)"}`,
+            background: chatOpen ? "color-mix(in srgb, #9775fa 20%, transparent)" : "transparent",
+            color: chatOpen ? "var(--text-primary)" : "var(--text-tertiary)",
+          }}
         >
-          ↗ open
-        </a>
+          🤖 Ask the twin
+        </button>
+        <a href={EXPLORER_URL} target="_blank" rel="noreferrer" title="Open in a new tab"
+          data-testid="twin-graph-popout" style={{ color: "var(--text-tertiary)", fontSize: 12 }}>↗ open</a>
       </div>
-      <iframe
-        ref={iframeRef}
-        src={EXPLORER_URL}
-        title="Twin graph explorer"
-        data-testid="twin-graph-iframe"
-        style={{ flex: 1, width: "100%", border: "none" }}
-      />
+      <div className="flex-1 flex overflow-hidden">
+        <iframe
+          ref={iframeRef}
+          src={EXPLORER_URL}
+          title="Twin graph explorer"
+          data-testid="twin-graph-iframe"
+          style={{ flex: 1, minWidth: 0, height: "100%", border: "none" }}
+        />
+        {chatOpen && <TwinChat focus={focus} onClearFocus={() => setFocus(null)} />}
+      </div>
     </div>
   );
 }
 
-/**
- * TwinGraphFolderSection — a `sidebar-folder-section` claim giving the app a
- * discoverable, clickable entry in the sidebar. Navigates the shell in-app to
- * the global `/twin-graph` overlay route (the app is not folder-scoped, so the
- * folder is only the anchor for the affordance).
- */
 export function TwinGraphFolderSection({
   folder,
 }: {
@@ -145,10 +263,7 @@ export function TwinGraphFolderSection({
     <div data-testid="folder-twin-graph-section" onClick={(e) => e.stopPropagation()}>
       <button
         data-testid="folder-twin-graph-open"
-        onClick={(e) => {
-          e.stopPropagation();
-          navigate("/twin-graph");
-        }}
+        onClick={(e) => { e.stopPropagation(); navigate("/twin-graph"); }}
         className="flex items-center gap-1 text-[10px] font-semibold uppercase mt-1 hover:text-indigo-400"
         style={{ color: "var(--text-tertiary)" }}
         title="Open the photonic-design twin graph explorer"
