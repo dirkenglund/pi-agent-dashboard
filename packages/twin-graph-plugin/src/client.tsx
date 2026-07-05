@@ -19,6 +19,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { FolderDescriptor } from "@blackbelt-technology/pi-dashboard-shared/dashboard-plugin/slot-props.js";
+import { applyHighlight } from "./twin-highlight.js";
 
 const EXPLORER_URL = "/twin-graph/index.html";
 
@@ -198,25 +199,23 @@ export function TwinGraphView({
     try {
       if (!styleInstalledRef.current) {
         cy.style()
+          // persistent highlight
           .selector("node.twinref").style({
             "border-width": 4, "border-color": "#9775fa", "border-opacity": 1, "background-blacken": -0.15,
           })
           .selector("edge.twinref").style({ "line-color": "#9775fa", "width": 3, "opacity": 1 })
+          // transient pulse — a brighter halo that fades after ~900ms
+          .selector("node.twinflash").style({
+            "border-width": 10, "border-color": "#c9b6ff",
+            "overlay-color": "#9775fa", "overlay-opacity": 0.25, "overlay-padding": 10,
+          })
+          .selector("edge.twinflash").style({ "line-color": "#c9b6ff", "width": 5 })
           .update();
         styleInstalledRef.current = true;
       }
-      cy.elements().removeClass("twinref");
-      const coll = cy.collection();
-      for (const id of ids) {
-        const n = cy.getElementById(id);
-        if (n && n.length) coll.merge(n);
-      }
-      if (coll.length) {
-        coll.addClass("twinref");
-        // light up the edges between referenced nodes too
-        coll.edgesWith(coll).addClass("twinref");
-        cy.animate({ fit: { eles: coll, padding: 90 } }, { duration: 550 });
-      }
+      // Feature (a): flash the referenced nodes in place — no fit/zoom/pan, so
+      // the user keeps their current view. (applyHighlight is unit-tested.)
+      applyHighlight(cy, ids, { flashMs: 900 });
     } catch {
       /* explorer not ready / cy changed — no-op */
     }
