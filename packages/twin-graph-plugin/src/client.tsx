@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { FolderDescriptor } from "@blackbelt-technology/pi-dashboard-shared/dashboard-plugin/slot-props.js";
-import { applyHighlight } from "./twin-highlight.js";
+import { applyHighlight, openNodeInspector } from "./twin-highlight.js";
 
 const EXPLORER_URL = "/twin-graph/index.html";
 
@@ -86,7 +86,7 @@ const TYPE_COLOR: Record<string, string> = {
   literature: "#f06595", design_exercise: "#4dabf7",
 };
 
-function TwinChat({ focus, onClearFocus, onRefs }: { focus: FocusNode | null; onClearFocus: () => void; onRefs: (ids: string[]) => void }): React.ReactElement {
+function TwinChat({ focus, onClearFocus, onRefs, onInspect }: { focus: FocusNode | null; onClearFocus: () => void; onRefs: (ids: string[]) => void; onInspect: (id: string) => void }): React.ReactElement {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -140,7 +140,13 @@ function TwinChat({ focus, onClearFocus, onRefs }: { focus: FocusNode | null; on
             {m.refs && m.refs.length > 0 && (
               <div className="refs" data-testid="twin-refs">
                 {m.refs.map((r) => (
-                  <button key={r.id} className="refchip" title={`highlight ${r.label}`} onClick={() => onRefs([r.id])}>
+                  <button
+                    key={r.id}
+                    className="refchip"
+                    data-testid="twin-refchip"
+                    title={`open ${r.label} in the graph inspector`}
+                    onClick={() => { onInspect(r.id); onRefs([r.id]); }}
+                  >
                     ◈ {r.label}
                   </button>
                 ))}
@@ -219,6 +225,14 @@ export function TwinGraphView({
     } catch {
       /* explorer not ready / cy changed — no-op */
     }
+  }, []);
+
+  /** Feature (b): open a node's inspector in the explorer (via focusEntity). */
+  const inspectNode = useCallback((id: string) => {
+    const iframe = iframeRef.current;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const twin = (iframe?.contentWindow as any)?.__twin;
+    openNodeInspector(twin, id);
   }, []);
 
   // Theme hand-off + node-click bridge. The iframe is same-origin and exposes
@@ -301,7 +315,7 @@ export function TwinGraphView({
           data-testid="twin-graph-iframe"
           style={{ flex: 1, minWidth: 0, height: "100%", border: "none" }}
         />
-        {chatOpen && <TwinChat focus={focus} onClearFocus={() => setFocus(null)} onRefs={highlightRefs} />}
+        {chatOpen && <TwinChat focus={focus} onClearFocus={() => setFocus(null)} onRefs={highlightRefs} onInspect={inspectNode} />}
       </div>
     </div>
   );

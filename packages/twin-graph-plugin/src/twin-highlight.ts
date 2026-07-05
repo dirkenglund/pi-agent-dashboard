@@ -61,3 +61,21 @@ export function applyHighlight(cy: CyLike, ids: string[], opts: HighlightOpts = 
   // NOTE: no cy.fit / cy.animate / cy.center — keep the user's current view.
   return n;
 }
+
+/**
+ * Feature (b): open a node's inspector in the explorer. Reuses the explorer's
+ * exposed `focusEntity(id)` (select + center + inspector) and falls back to
+ * `show(id)` (inspector only). Safe no-op if the twin API or id is missing.
+ */
+export interface TwinApi {
+  focusEntity?(id: string): void;
+  show?(id: string): void;
+}
+export function openNodeInspector(twin: TwinApi | null | undefined, id: string): boolean {
+  if (!twin || !id) return false;
+  try {
+    if (typeof twin.focusEntity === "function") { twin.focusEntity(id); return true; }
+    if (typeof twin.show === "function") { twin.show(id); return true; }
+  } catch { /* explorer changed — ignore */ }
+  return false;
+}

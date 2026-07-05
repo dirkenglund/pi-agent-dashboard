@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyHighlight, type CyLike } from "../twin-highlight.js";
+import { applyHighlight, openNodeInspector, type CyLike } from "../twin-highlight.js";
 
 /** Minimal fake cytoscape that records class + viewport calls. */
 function fakeCy() {
@@ -66,3 +66,29 @@ describe("applyHighlight — Feature (a): flash, don't move the viewport", () =>
     expect(n).toBe(0);
   });
 });
+
+describe("openNodeInspector — Feature (b): ref chip opens the node inspector", () => {
+  it("calls the explorer's focusEntity(id) when available", () => {
+    const calls: [string, string][] = [];
+    const twin = { focusEntity: (id: string) => calls.push(["focusEntity", id]), show: (id: string) => calls.push(["show", id]) };
+    const ok = openNodeInspector(twin, "SYS-002");
+    expect(ok).toBe(true);
+    expect(calls).toContainEqual(["focusEntity", "SYS-002"]);
+    // prefers focusEntity (focus + inspector) over show alone
+    expect(calls.find((c) => c[0] === "show")).toBeUndefined();
+  });
+
+  it("falls back to show(id) when focusEntity is absent", () => {
+    const calls: [string, string][] = [];
+    const twin = { show: (id: string) => calls.push(["show", id]) };
+    const ok = openNodeInspector(twin, "param:gap");
+    expect(ok).toBe(true);
+    expect(calls).toContainEqual(["show", "param:gap"]);
+  });
+
+  it("is a safe no-op when twin or id is missing", () => {
+    expect(openNodeInspector(null, "X")).toBe(false);
+    expect(openNodeInspector({}, "X")).toBe(false);
+    expect(openNodeInspector({ focusEntity() {} }, "")).toBe(false);
+  });
+})
