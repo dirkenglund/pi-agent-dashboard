@@ -213,7 +213,11 @@ export function isUserAllowed(email: string, username: string, allowedUsers?: st
 // ─── Redirect URI Builder ───────────────────────────────────────────────────
 
 export function buildRedirectUri(provider: string, port: number): string {
-  const base = getTunnelUrl() ?? `http://localhost:${port}`;
+  // Behind a reverse proxy / ingress (no zrok tunnel), the public origin can't be derived
+  // from the local port. PI_DASHBOARD_PUBLIC_URL lets the deployment pin it (e.g.
+  // https://board.dirkenglund.org) so OAuth redirect_uri matches the registered callback.
+  const publicUrl = process.env.PI_DASHBOARD_PUBLIC_URL?.replace(/\/$/, "");
+  const base = publicUrl ?? getTunnelUrl() ?? `http://localhost:${port}`;
   return `${base}/auth/callback/${provider}`;
 }
 
