@@ -76,7 +76,12 @@ interface AskResult { ok: boolean; answer?: string; model?: string; refs?: { id:
 export default async function registerPlugin(ctx: ServerPluginContext): Promise<void> {
   ctx.fastify.get("/api/twin-graph/context", async () => {
     const c = twinContext();
-    return { nodes: (c.match(/^- /gm) ?? []).length, hasKey: !!anthropicKey(), bytes: c.length };
+    return {
+      nodes: (c.match(/^- /gm) ?? []).length,
+      hasKey: !!anthropicKey(),
+      bytes: c.length,
+      title: twinData().meta?.title ?? "",
+    };
   });
 
   ctx.fastify.post("/api/twin-graph/ask", async (request, reply): Promise<AskResult> => {

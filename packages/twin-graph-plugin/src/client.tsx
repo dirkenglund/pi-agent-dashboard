@@ -20,6 +20,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { FolderDescriptor } from "@blackbelt-technology/pi-dashboard-shared/dashboard-plugin/slot-props.js";
 import { applyHighlight, openNodeInspector } from "./twin-highlight.js";
+import { twinKey, loadConversation, saveConversation, clearConversation } from "./conversation-store.js";
 
 const EXPLORER_URL = "/twin-graph/index.html";
 
@@ -48,6 +49,9 @@ const CHAT_CSS = `
 .twinchat .hd .dot{width:7px;height:7px;border-radius:50%;background:var(--twin);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--twin) 24%,transparent);}
 .twinchat .hd b{color:var(--ink);font-family:var(--sans);font-weight:600;text-transform:none;letter-spacing:0;font-size:12.5px;}
+.twinchat .hd .clearbtn{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:5px;padding:2px 7px;cursor:pointer;margin-right:8px;}
+.twinchat .hd .clearbtn:hover{color:var(--sub);border-color:var(--sub);}
 .twinchat .feed{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:11px;}
 .twinchat .empty{color:var(--faint);font-size:12.5px;line-height:1.6;}
 .twinchat .empty code{font-family:var(--mono);color:var(--sub);}
@@ -91,10 +95,45 @@ function TwinChat({ focus, onClearFocus, onRefs, onInspect }: { focus: FocusNode
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const feedRef = useRef<HTMLDivElement>(null);
+  // Feature (c): per-twin conversation persistence.
+  const [storeKey, setStoreKey] = useState<string | null>(null);
+  const loadedRef = useRef(false);
+
+  // On mount, learn which twin this is (its title) and restore its conversation.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/twin-graph/context")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive) return;
+        const key = twinKey({ meta: { title: d?.title } });
+        setStoreKey(key);
+        setMsgs(loadConversation<ChatMsg>(window.localStorage, key));
+        loadedRef.current = true;
+      })
+      .catch(() => {
+        if (!alive) return;
+        setStoreKey("default");
+        loadedRef.current = true;
+      });
+    return () => { alive = false; };
+  }, []);
+
+  // Persist on every change, once the initial restore has run (don't clobber a
+  // saved conversation with the empty pre-load state).
+  useEffect(() => {
+    if (!loadedRef.current || !storeKey) return;
+    saveConversation(window.localStorage, storeKey, msgs);
+  }, [msgs, storeKey]);
 
   useEffect(() => {
     if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
   }, [msgs.length, busy]);
+
+  const clearChat = useCallback(() => {
+    setMsgs([]);
+    if (storeKey) clearConversation(window.localStorage, storeKey);
+  }, [storeKey]);
 
   const ask = useCallback(async () => {
     const q = input.trim();
@@ -124,7 +163,14 @@ function TwinChat({ focus, onClearFocus, onRefs, onInspect }: { focus: FocusNode
   return (
     <div className="twinchat" data-testid="twin-chat">
       <style>{CHAT_CSS}</style>
-      <div className="hd"><span className="dot" /><b>Ask the twin</b><span style={{ flex: 1 }} />grounded in the graph</div>
+      <div className="hd">
+        <span className="dot" /><b>Ask the twin</b>
+        <span style={{ flex: 1 }} />
+        {msgs.length > 0 && (
+          <button className="clearbtn" data-testid="twin-chat-clear" title="Clear this twin's conversation" onClick={clearChat}>clear</button>
+        )}
+        <span>grounded in the graph</span>
+      </div>
       <div className="feed" ref={feedRef}>
         {msgs.length === 0 && (
           <div className="empty">
