@@ -14,6 +14,7 @@ import type { ServerPluginContext } from "@blackbelt-technology/dashboard-plugin
 import { readFileSync, existsSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { compileTwinContext, extractRefs, type TwinData, type TwinNode } from "../twin-context.js";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = "claude-haiku-4-5";
@@ -47,34 +48,20 @@ function twinJsonPath(): string {
   return candidate;
 }
 
-interface TwinNode { id: string; label?: string; type?: string; status?: string | null; props?: [string, string][] }
-interface TwinData { meta?: { title?: string; subtitle?: string }; summary?: string; graph?: { nodes?: TwinNode[]; edges?: { source: string; target: string; type?: string }[] } }
-
+let cachedData: TwinData | null = null;
 let cachedContext: string | null = null;
 
-/** Compile the twin graph into a compact, token-bounded context string. */
+function twinData(): TwinData {
+  if (cachedData) return cachedData;
+  try { cachedData = JSON.parse(readFileSync(twinJsonPath(), "utf-8")) as TwinData; }
+  catch { cachedData = {}; }
+  return cachedData;
+}
+function twinNodes(): TwinNode[] { return twinData().graph?.nodes ?? []; }
+
+/** Compile the twin graph (props included) into a compact context string. */
 function twinContext(): string {
-  if (cachedContext) return cachedContext;
-  let data: TwinData = {};
-  try { data = JSON.parse(readFileSync(twinJsonPath(), "utf-8")) as TwinData; } catch { /* leave empty */ }
-  const meta = data.meta ?? {};
-  const nodes = data.graph?.nodes ?? [];
-  const edges = data.graph?.edges ?? [];
-  const nodeLines = nodes.map((n) => {
-    const st = n.status ? ` [${n.status}]` : "";
-    return `- ${n.id} "${n.label ?? n.id}" (${n.type ?? "node"})${st}`;
-  });
-  const edgeLines = edges.map((e) => `- ${e.source} --${e.type ?? "rel"}--> ${e.target}`);
-  cachedContext = [
-    `Twin: ${meta.title ?? "photonic-design twin"} — ${meta.subtitle ?? ""}`.trim(),
-    data.summary ? `Summary: ${data.summary}` : "",
-    ``,
-    `NODES (${nodeLines.length}):`,
-    ...nodeLines,
-    ``,
-    `EDGES (${edgeLines.length}):`,
-    ...edgeLines,
-  ].filter(Boolean).join("\n");
+  if (!cachedContext) cachedContext = compileTwinContext(twinData());
   return cachedContext;
 }
 
@@ -84,7 +71,7 @@ const SYSTEM_PROMPT = (ctx: string) =>
   `(a few sentences), reference nodes by their label, and if a fact isn't in the graph, ` +
   `say so rather than inventing it.\n\n=== TWIN GRAPH ===\n${ctx}`;
 
-interface AskResult { ok: boolean; answer?: string; model?: string; error?: string }
+interface AskResult { ok: boolean; answer?: string; model?: string; refs?: { id: string; label: string }[]; error?: string }
 
 export default async function registerPlugin(ctx: ServerPluginContext): Promise<void> {
   ctx.fastify.get("/api/twin-graph/context", async () => {
@@ -125,7 +112,9 @@ export default async function registerPlugin(ctx: ServerPluginContext): Promise<
       }
       const data = (await res.json()) as { content?: { type: string; text?: string }[] };
       const answer = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("").trim();
-      return { ok: true, answer, model: MODEL };
+      // Which twin nodes did the answer reference? The client highlights these.
+      const refs = extractRefs(answer, twinNodes());
+      return { ok: true, answer, model: MODEL, refs };
     } catch (e) {
       ctx.logger.error(`[twin-graph] ask failed: ${e instanceof Error ? e.message : String(e)}`);
       reply.code(500);

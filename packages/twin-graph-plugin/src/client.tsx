@@ -31,7 +31,8 @@ function shellTheme(): "dark" | "light" {
 }
 
 interface FocusNode { id: string; label: string; type: string }
-interface ChatMsg { role: "user" | "twin"; text: string; focus?: string }
+interface Ref { id: string; label: string }
+interface ChatMsg { role: "user" | "twin"; text: string; focus?: string; refs?: Ref[] }
 
 const CHAT_CSS = `
 .twinchat{--bg:#14161f;--bg2:#1a1d2b;--panel:#171b28;--chrome:#10121a;--line:#28304a;--line2:#333d5c;
@@ -58,6 +59,11 @@ const CHAT_CSS = `
 .twinchat .m.twin .who{color:var(--twin);}
 .twinchat .m.user .who{color:var(--sub);text-align:right;}
 .twinchat .m .foc{font-family:var(--mono);font-size:10px;color:var(--faint);margin-bottom:2px;}
+.twinchat .refs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.twinchat .refchip{font-family:var(--mono);font-size:10px;color:var(--twin);cursor:pointer;
+  background:color-mix(in srgb,var(--twin) 12%,transparent);border:1px solid color-mix(in srgb,var(--twin) 40%,var(--line));
+  border-radius:999px;padding:2px 8px;}
+.twinchat .refchip:hover{background:color-mix(in srgb,var(--twin) 22%,transparent);}
 .twinchat .composer{border-top:1px solid var(--line);padding:10px;background:var(--chrome);}
 .twinchat .focchip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
   color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:2px 4px 2px 8px;margin-bottom:7px;}
@@ -79,7 +85,7 @@ const TYPE_COLOR: Record<string, string> = {
   literature: "#f06595", design_exercise: "#4dabf7",
 };
 
-function TwinChat({ focus, onClearFocus }: { focus: FocusNode | null; onClearFocus: () => void }): React.ReactElement {
+function TwinChat({ focus, onClearFocus, onRefs }: { focus: FocusNode | null; onClearFocus: () => void; onRefs: (ids: string[]) => void }): React.ReactElement {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -102,14 +108,17 @@ function TwinChat({ focus, onClearFocus }: { focus: FocusNode | null; onClearFoc
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ question: q, focus: focusLabel }),
       });
-      const data = (await res.json()) as { ok: boolean; answer?: string; error?: string };
-      setMsgs((m) => [...m, { role: "twin", text: data.ok ? (data.answer || "(no answer)") : `⚠ ${data.error || "request failed"}` }]);
+      const data = (await res.json()) as { ok: boolean; answer?: string; error?: string; refs?: Ref[] };
+      const refs = data.refs ?? [];
+      setMsgs((m) => [...m, { role: "twin", text: data.ok ? (data.answer || "(no answer)") : `⚠ ${data.error || "request failed"}`, refs }]);
+      // Living Graph: activate the nodes the answer referenced.
+      if (data.ok && refs.length) onRefs(refs.map((r) => r.id));
     } catch (e) {
       setMsgs((m) => [...m, { role: "twin", text: `⚠ ${e instanceof Error ? e.message : String(e)}` }]);
     } finally {
       setBusy(false);
     }
-  }, [input, busy, focus]);
+  }, [input, busy, focus, onRefs]);
 
   return (
     <div className="twinchat" data-testid="twin-chat">
@@ -127,6 +136,15 @@ function TwinChat({ focus, onClearFocus }: { focus: FocusNode | null; onClearFoc
             <div className="who">{m.role === "twin" ? "🤖 twin" : "you"}</div>
             {m.focus && <div className="foc">◈ {m.focus}</div>}
             <div>{m.text}</div>
+            {m.refs && m.refs.length > 0 && (
+              <div className="refs" data-testid="twin-refs">
+                {m.refs.map((r) => (
+                  <button key={r.id} className="refchip" title={`highlight ${r.label}`} onClick={() => onRefs([r.id])}>
+                    ◈ {r.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ))}
         {busy && <div className="m twin"><div className="who">🤖 twin</div><div style={{ color: "var(--muted)" }}>thinking…</div></div>}
@@ -165,6 +183,44 @@ export function TwinGraphView({
   const [chatOpen, setChatOpen] = useState(true);
   const [focus, setFocus] = useState<FocusNode | null>(null);
   const boundRef = useRef(false);
+  const styleInstalledRef = useRef(false);
+
+  /**
+   * Living Graph: activate the nodes an answer referenced. Reaches into the
+   * same-origin iframe's exposed cytoscape instance, adds a highlight class
+   * (installing its style once), and pans/zooms to the activated set.
+   */
+  const highlightRefs = useCallback((ids: string[]) => {
+    const iframe = iframeRef.current;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const cy: any = (iframe?.contentWindow as any)?.__twin?.cy;
+    if (!cy) return;
+    try {
+      if (!styleInstalledRef.current) {
+        cy.style()
+          .selector("node.twinref").style({
+            "border-width": 4, "border-color": "#9775fa", "border-opacity": 1, "background-blacken": -0.15,
+          })
+          .selector("edge.twinref").style({ "line-color": "#9775fa", "width": 3, "opacity": 1 })
+          .update();
+        styleInstalledRef.current = true;
+      }
+      cy.elements().removeClass("twinref");
+      const coll = cy.collection();
+      for (const id of ids) {
+        const n = cy.getElementById(id);
+        if (n && n.length) coll.merge(n);
+      }
+      if (coll.length) {
+        coll.addClass("twinref");
+        // light up the edges between referenced nodes too
+        coll.edgesWith(coll).addClass("twinref");
+        cy.animate({ fit: { eles: coll, padding: 90 } }, { duration: 550 });
+      }
+    } catch {
+      /* explorer not ready / cy changed — no-op */
+    }
+  }, []);
 
   // Theme hand-off + node-click bridge. The iframe is same-origin and exposes
   // `window.__twin.cy`; we poll for it (mount is async) then bind node taps so a
@@ -246,7 +302,7 @@ export function TwinGraphView({
           data-testid="twin-graph-iframe"
           style={{ flex: 1, minWidth: 0, height: "100%", border: "none" }}
         />
-        {chatOpen && <TwinChat focus={focus} onClearFocus={() => setFocus(null)} />}
+        {chatOpen && <TwinChat focus={focus} onClearFocus={() => setFocus(null)} onRefs={highlightRefs} />}
       </div>
     </div>
   );
