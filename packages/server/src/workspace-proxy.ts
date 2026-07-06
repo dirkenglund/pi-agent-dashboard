@@ -19,11 +19,11 @@ export function registerWorkspaceProxy(fastify: FastifyInstance) {
   const upstream = process.env.WORKSPACE_UPSTREAM ?? DEFAULT_UPSTREAM;
   const upstreamHost = new URL(upstream).host;
 
-  // @fastify/reply-from decorates reply.from once per instance; editor-proxy may already have
-  // registered it. Only register if absent so boot doesn't fail on a duplicate decorator.
-  if (!fastify.hasReplyDecorator("from")) {
-    fastify.register(import("@fastify/reply-from"));
-  }
+  // reply.from is provided by @fastify/reply-from, which registerEditorProxy() registers
+  // unconditionally on this same root instance immediately before us (server.ts). We must NOT
+  // register it again: fastify.register() is deferred to .ready(), so a hasReplyDecorator()
+  // guard would still see false here and queue a SECOND registration, throwing
+  // "The decorator 'from' has already been added!" at boot. Depend on editor-proxy's copy.
 
   // /workspace (no trailing slash) -> /workspace/ so relative asset paths resolve under the prefix.
   fastify.get(PREFIX, (_request, reply) => {
