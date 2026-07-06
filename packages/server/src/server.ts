@@ -106,6 +106,7 @@ import {
   reconcilePluginBridgePackages,
 } from "@blackbelt-technology/pi-dashboard-shared/plugin-bridge-register.js";
 import { registerEditorProxy, handleEditorUpgrade } from "./editor-proxy.js";
+import { registerWorkspaceProxy } from "./workspace-proxy.js";
 import { detectCodeServerBinary } from "./editor-detection.js";
 
 export interface ServerConfig {
@@ -1119,6 +1120,7 @@ export async function createServer(config: ServerConfig): Promise<DashboardServe
   // POST /api/editor/start call is guaranteed to see a post-sweep clean state.
   registerEditorRoutes(fastify, editorManager, { networkGuard });
   registerEditorProxy(fastify, editorManager);
+  registerWorkspaceProxy(fastify);
 
   registerProviderAuthRoutes(fastify, { piGateway, browserGateway });
   registerKnownServersRoutes(fastify, { networkGuard, getPeerServers: () => peerServers });
